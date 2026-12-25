@@ -4,13 +4,13 @@ import assert from 'node:assert';
 import { RULES, seats } from '../public/js/logic/index.js';
 import { blocker } from '../public/js/logic/arrows.js';
 import { solvePath } from '../public/js/logic/sort.js';
-const BASE = process.env.BASE || 'http://127.0.0.1:8787', only = process.argv.slice(2), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const BASE = process.env.BASE || 'http://127.0.0.1:8787', only = process.argv.slice(2), LAG = Number(process.env.LAG || 1), sleep = (ms) => new Promise((r) => setTimeout(r, ms > 14 && ms < 1000 ? ms * LAG : ms));
 const post = (body) => fetch(BASE + '/api/rooms', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 class P {
   constructor(code, name, key) { this.code = code; this.name = name; this.key = key || name.padEnd(20, 'x') + Math.random(); this.m = null; this.ticks = []; this.log = []; }
   open() { this.ws = new WebSocket(`${BASE.replace('http', 'ws')}/api/rooms/${this.code}/ws`); this.ws.on('message', (d) => { if (String(d) === 'pong') { this.pong = true; return; } const m = JSON.parse(d); this.log.push(m.t); if (m.t === 'room') this.m = m; else if (m.t === 'tick') this.ticks.push(m.s); else this[m.t] = m; }); return new Promise((r) => this.ws.on('open', () => { this.send({ t: 'hello', key: this.key, name: this.name }); r(this); })); }
   send(m) { this.ws.send(JSON.stringify(m)); }
-  async until(f, why, ms = 6000) { const t = Date.now(); while (!(this.m && f(this.m))) { if (Date.now() - t > ms) throw new Error(`${this.name} waited too long: ${why} (phase ${this.m?.phase})`); await sleep(15); } return this.m; }
+  async until(f, why, ms = 6000 * LAG) { const t = Date.now(); while (!(this.m && f(this.m))) { if (Date.now() - t > ms) throw new Error(`${this.name} waited too long: ${why} (phase ${this.m?.phase})`); await sleep(15); } return this.m; }
   get seat() { return this.m.players.find((p) => p.id === this.m.you).seat; }
 }
 const ANSWER = { sudoku: (p) => p.solution, mines: (p) => p.mine.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0), nonogram: (p) => p.solution, sort: (p) => solvePath(p.tubes), lights: (p) => p.key, word: (p) => [p.secret], threads: (p) => p.solution, untangle: (p) => p.home, wordsearch: (p) => p.places.map((x) => [x.a, x.b]), arrows: (p) => { const g = new Set(), o = []; while (o.length < p.arrows.length) { const k = p.arrows.findIndex((_, i) => !g.has(i) && blocker(p, g, i) < 0); g.add(k); o.push(k); } return o; } };

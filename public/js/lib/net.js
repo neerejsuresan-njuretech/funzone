@@ -43,8 +43,8 @@ export class Connection {
     ws.onclose = (e) => {
       if (this.ws !== ws || this.closed) return;
       if (e.code === 4001) { this.close(); this.on.bye?.({ why: 'You opened this room somewhere else, so this page stepped out.' }); return; }
-      this.on.state?.(false);
       this.timer = setTimeout(() => this.connect(), Math.min(6000, 500 * 2 ** this.tries++));
+      this.on.state?.(false, this.tries);
     };
   }
   send(m) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); }

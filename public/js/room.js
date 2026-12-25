@@ -33,7 +33,7 @@ export async function join(raw) {
 
 export async function room(code) {
   code = code.toUpperCase();
-  const plain = (title, text, ...acts) => { paint(null); app.replaceChildren(h('main.center', null, h('h1', null, title), h('p', null, text), h('div.actions', null, acts))); };
+  const plain = (title, text, ...acts) => { paint(null); app.replaceChildren(h('main.center', null, h('h1', null, title), h('p', null, text), h('div.actions', null, acts))); scrollTo(0, 0); };
   const home = btn('Back to all games', () => go(''), true);
   let left = false, conn, m = null, built = '', view = null, chats = [], up = true;
   if (!(await online())) { plain('This room is not open here', OFFLINE, home); return () => {}; }
@@ -46,7 +46,10 @@ export async function room(code) {
       say(x) { const p = m?.players.find((q) => q.id === x.id); if (p) { chats.push([p.name, SAY[x.k]]); toast(`${p.name}: ${SAY[x.k]}`); } },
       nope(x) { sfx('bad'); view?.note ? view.note(x.why) : toast(x.why); view?.redraw?.(); },
       bye(x) { view?.end?.(); view = null; plain('You are out of the room', x.why, home); },
-      state(ok) { if (up !== ok) { up = ok; document.body.classList.toggle('offline', !ok); if (ok && m) toast('Back in the room.'); } },
+      state(ok, tries) {
+        if (!m) { if (!ok && tries >= 3) plain(`Still trying to join ${code}`, 'The live connection is not getting through. Some office, school and hotel networks block it. Try mobile data or another Wi-Fi. This page keeps trying.', home); return; }
+        if (up !== ok) { up = ok; document.body.classList.toggle('offline', !ok); if (ok) toast('Back in the room.'); }
+      },
     });
   };
   if (get('name')) connect(); else { plain(`Join room ${code}`, 'Pick a name so your friends know who joined.', btn('Choose a name', () => askName(connect), true)); }

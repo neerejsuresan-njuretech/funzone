@@ -1,13 +1,17 @@
-# Plays through the rules of every game when main changes. Cloudflare deploys the site by itself.
-name: Test the game rules
+# Tests the rules of every game, then plays every game online on the live site with several players.
+# Cloudflare deploys the site by itself when main changes.
+name: Test Funzone
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: test
+  cancel-in-progress: true
 jobs:
-  test:
+  rules:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -16,3 +20,20 @@ jobs:
         with:
           node-version: 24
       - run: npm test
+  live:
+    needs: rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - name: Give Cloudflare time to deploy
+        run: sleep 90
+      - name: Play every game online at funzone.njuregroup.in
+        run: npm run test:online
+        env:
+          BASE: https://funzone.njuregroup.in
+          LAG: 4
