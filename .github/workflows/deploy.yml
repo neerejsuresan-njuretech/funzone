@@ -1,0 +1,38 @@
+# Puts the site and its online rooms live at funzone.njuregroup.in every time main changes.
+# Needs two repository secrets (Settings, Secrets and variables, Actions): CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+name: Deploy to funzone.njuregroup.in
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-funzone
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Look for the two Cloudflare secrets
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::The secret CLOUDFLARE_API_TOKEN is missing."; bad=1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::The secret CLOUDFLARE_ACCOUNT_ID is missing."; bad=1; }
+          [ -z "$bad" ]
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - name: Test the rules of every game
+        run: npm test
+      - name: Deploy the site and its server
+        run: npx wrangler deploy
+      - name: Check that the site and its server answer
+        run: |
+          for i in $(seq 1 12); do curl -fsS -m 10 https://funzone.njuregroup.in/api/health && exit 0; sleep 10; done
+          echo "::error::Deployed, but funzone.njuregroup.in/api/health does not answer yet. A new address can take a few minutes."; exit 1
