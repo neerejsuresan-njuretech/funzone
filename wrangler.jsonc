@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "funzone",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/r/*"]
+  },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "exports": { "Room": { "type": "durable-object", "storage": "sqlite" } },
+  "ratelimits": [{ "name": "NEW_ROOMS", "namespace_id": "4101", "simple": { "limit": 12, "period": 60 } }],
+  "routes": [{ "pattern": "funzone.njuregroup.in", "custom_domain": true }],
+  "observability": { "enabled": true }
+}
