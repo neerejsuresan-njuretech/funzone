@@ -28,16 +28,11 @@ Open http://localhost:8787. To try online play, open it in two browser windows, 
 
 ## Put it live
 
-Every change pushed to `main` is tested and deployed by `.github/workflows/deploy.yml`. It needs two repository secrets, added under Settings, Secrets and variables, Actions:
-
-| Secret | Value |
-| --- | --- |
-| `CLOUDFLARE_API_TOKEN` | A Cloudflare API token made from the Edit Cloudflare Workers template, limited to the account and to njuregroup.in |
-| `CLOUDFLARE_ACCOUNT_ID` | The ID of the Cloudflare account that holds njuregroup.in |
-
-Never put the token in a file, a chat or an issue. To deploy without a change, open Actions, pick the workflow and choose Run workflow.
+Cloudflare is connected to this repository. Every change pushed to `main` is built and deployed to funzone.njuregroup.in by Cloudflare, usually within a minute. The build log is in the Cloudflare dashboard, under Workers & Pages, funzone.
 
 The code lives on GitHub. Cloudflare runs the static site and the online rooms, because GitHub cannot run a live game server.
+
+To deploy from a computer instead: `npx wrangler login`, then `npm run deploy`.
 
 ## Tests
 
