@@ -1,0 +1,42 @@
+// Runs the site with a pretend email service, then signs in, syncs two devices, and tries to break in.
+import { spawn } from 'node:child_process'; import { createServer } from 'node:http'; import assert from 'node:assert';
+const PORT = 8790, BASE = `http://127.0.0.1:${PORT}`, inbox = []; let mailUp = true;
+const post = createServer((q, r) => { let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { if (mailUp) inbox.push(JSON.parse(b)); r.writeHead(mailUp ? 200 : 500, { 'content-type': 'application/json' }).end('{"id":"x"}'); }); }).listen(8791, '127.0.0.1');
+const dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', `/tmp/fz-acc-${process.pid}`, '--var', 'RESEND_API_KEY:test', '--var', 'RESEND_URL:http://127.0.0.1:8791/'], { stdio: 'ignore', detached: true });
+const stop = (c) => { try { process.kill(-dev.pid); } catch { /* gone */ } post.close(); process.exit(c); }; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+try {
+  for (let i = 0; ; i++) { try { if ((await fetch(BASE + '/api/health')).ok) break; } catch { /* starting */ } assert(i < 90, 'the site did not start'); await sleep(500); }
+  let ip = 0; const call = async (path, body, cookie, headers = {}) => { const r = await fetch(BASE + '/api/' + path, body === undefined ? { headers: { cookie: cookie || '' } } : { method: 'POST', headers: { 'content-type': 'application/json', cookie: cookie || '', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) }); return { s: r.status, b: await r.json(), c: r.headers.get('set-cookie') }; };
+  const code = () => /\b(\d{6})\b/.exec(inbox.at(-1).text)[1], pause = async () => { if (++ip % 4 === 0) await sleep(0); };
+  assert.equal((await call('auth/me')).b.ready, true); assert.equal((await call('sync', {})).s, 401);
+  for (const email of ['', 'no', 'a@b', 'a b@c.com', 'x@y.com\nBcc: z@z.com', 'a@@b.com', 'a@b..com', '<a@b.com>']) assert.equal((await call('auth/start', { email })).s, 400, email); assert.equal(inbox.length, 0);
+  assert.equal((await call('auth/start', { email: 'a@b.com' }, '', { origin: 'https://evil.example' })).s, 403);
+  await sleep(61000); // the per-minute limit starts afresh
+  const one = await call('auth/start', { email: ' Anu@Example.com ' }); assert.equal(one.s, 200); assert.deepEqual(inbox[0].to, ['anu@example.com']); assert(!('code' in one.b)); const real = code();
+  assert.equal((await call('auth/start', { email: 'anu@example.com' })).s, 429, 'codes can be sent too fast');
+  const V = (c, t = one.b.ticket, email = 'anu@example.com') => call('auth/verify', { email, ticket: t, code: c, name: 'Anu' });
+  assert.equal((await V(real, 'f'.repeat(64))).s, 400, 'the code worked in another browser'); const wrong = real === '000000' ? '000001' : '000000'; for (let i = 0; i < 2; i++) assert.match((await V(wrong)).b.error, /left/);
+  const ok = await V(real); assert.equal(ok.s, 200); assert.match(ok.c, /HttpOnly; SameSite=Lax/); const A = ok.c.split(';')[0]; assert.equal((await V(real)).s, 400, 'a code worked twice');
+  assert.equal((await call('auth/me', undefined, A)).b.user.email, 'anu@example.com'); assert.equal((await call('auth/me', undefined, A.slice(0, -1) + (A.endsWith('0') ? '1' : '0'))).b.user, null);
+  let r = await call('sync', { best: { 'sudoku:easy': 90000, 'slice:hard': 50, 'x:y': 1, 'sudoku:easy2': 5, 'maze:easy': -4 }, stages: { sudoku: { 1: 80000, 2: 70000, 101: 5 }, slice: { 1: 5, 2: 99 }, fight: { 1: 1 }, __proto__: { 1: 1 } }, runs: { sudoku: { t: 1000, v: { seed: 'q', data: { v: [1] } } } } }, A);
+  assert.deepEqual(r.b.best, { 'sudoku:easy': 90000, 'slice:hard': 50 }); assert.deepEqual(r.b.stages, { sudoku: { 1: 80000, 2: 70000 }, slice: { 2: 99 } });
+  r = await call('sync', { best: { 'sudoku:easy': 95000, 'slice:hard': 70 }, stages: { sudoku: { 1: 60000, 3: 1000 } }, runs: { sudoku: { t: 500, v: { seed: 'old' } } } }, A);
+  assert.deepEqual(r.b.best, { 'sudoku:easy': 90000, 'slice:hard': 70 }); assert.deepEqual(r.b.stages.sudoku, { 1: 60000, 2: 70000, 3: 1000 }); assert.equal(r.b.runs.sudoku.v.seed, 'q', 'an older save replaced a newer one');
+  r = await call('sync', { runs: { sudoku: { t: 2000, v: null } }, have: { sudoku: 1000 } }, A); assert.equal(r.b.runs.sudoku.v, null); r = await call('sync', { have: { sudoku: 2000 } }, A); assert.deepEqual(r.b.runs, {});
+  for (const bad of ['[]', 'null', '{"runs":[1,null],"best":[],"stages":7,"have":3,"name":4}', '{']) assert((await call('sync', bad, A)).s < 500, 'crashed on ' + bad);
+  console.log('server rules, codes and joining ok');
+
+  // Two real browsers
+  await sleep(61000); const { chromium } = await import('playwright-core'), b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }), errs = [];
+  const phone = async () => { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(BASE); await p.locator('.keep').waitFor(); return p; }, ls = (p, k) => p.evaluate((q) => JSON.parse(localStorage.getItem('fz-' + q)), k);
+  const enter = async (p, email, shot) => { await p.locator('.keep button').click(); if (shot) await p.screenshot({ path: '/tmp/acc-1.png' }); const n = inbox.length; await p.fill('#email', email); await p.keyboard.press('Enter'); await p.locator('#otp').waitFor(); if (shot) await p.screenshot({ path: '/tmp/acc-2.png' }); assert.equal(inbox.length, n + 1); await p.fill('#otp', code()); await p.locator('#otp').waitFor({ state: 'detached' }); await p.locator('.keep').waitFor({ state: 'detached' }); };
+  const p1 = await phone(); await p1.screenshot({ path: '/tmp/acc-0.png' }); await p1.goto(BASE + '/#lights'); await p1.getByRole('button', { name: 'Play level 1', exact: true }).click(); const { stage } = await import('../public/js/logic/stages.js'), { RULES } = await import('../public/js/logic/index.js'), st = stage('lights', 1); for (const i of RULES.lights.create(st.seed, st.level).key) await p1.locator('.lamp').nth(i).click(); await p1.locator('.result').waitFor();
+  await p1.goto(BASE + '/#sudoku'); await p1.getByRole('button', { name: 'Play level 1', exact: true }).click(); const s1 = stage('sudoku', 1), P = RULES.sudoku.create(s1.seed, s1.level), at = P.givens.indexOf(0); await p1.locator('.sudoku .cell').nth(at).click(); await p1.locator('.digit').nth(P.solution[at] - 1).click(); await p1.goto(BASE + '/#'); await p1.locator('.keep').waitFor();
+  await enter(p1, 'meera@example.com', true); assert.ok((await ls(p1, 'stages')).lights[1], 'progress made before signing in was lost');
+  const p2 = await phone(); await sleep(46000); await enter(p2, 'meera@example.com'); assert.ok((await ls(p2, 'stages')).lights[1]); assert.equal((await ls(p2, 'run-sudoku')).data.v[at], P.solution[at], 'the saved game did not arrive'); await p2.locator('.run', { hasText: 'Sudoku' }).click(); assert.equal(await p2.locator('.sudoku .cell').nth(at).innerText(), String(P.solution[at])); await p2.goto(BASE + '/#');
+  await p2.goto(BASE + '/#lights'); await p2.getByRole('button', { name: 'Play level 2', exact: true }).click(); const s2 = stage('lights', 2); for (const i of RULES.lights.create(s2.seed, s2.level).key) await p2.locator('.lamp').nth(i).click(); await p2.locator('.result').waitFor(); await sleep(3500); await p1.reload(); await p1.waitForFunction(() => JSON.parse(localStorage.getItem('fz-stages')).lights[2]);
+  await p1.locator('.herotop button').first().click(); await sleep(600); await p1.screenshot({ path: '/tmp/acc-3.png' }); await p1.getByRole('button', { name: 'Sign out' }).click(); await p1.locator('.keep').waitFor(); assert.equal(await ls(p1, 'stages'), null, 'progress stayed after signing out'); assert.equal(await ls(p1, 'run-sudoku'), null);
+  await p2.goto(BASE + '/#'); await p2.locator('.herotop button').first().click(); await p2.getByRole('button', { name: 'Delete my account' }).click(); await p2.getByRole('button', { name: 'Delete for good' }).click(); await p2.locator('.keep').waitFor(); assert.equal(await ls(p2, 'stages'), null);
+  mailUp = false; await p2.locator('.keep button').click(); await p2.fill('#email', 'x@example.com'); await p2.keyboard.press('Enter'); await p2.locator('.err', { hasText: 'could not be sent' }).waitFor();
+  assert.deepEqual(errs, []); await b.close(); console.log('two devices, sign out and delete ok'); stop(0);
+} catch (e) { console.error(e); stop(1); }

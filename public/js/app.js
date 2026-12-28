@@ -7,6 +7,7 @@ import { slide } from './logic/slide.js';
 import { GAMES, GROUPS, LIST } from './games.js';
 import { app, go, paint, cover, choose, soundButton, sfx, burst, help } from './shell.js';
 import { begin, play, SKILLS, beginStage, nextStage, cleared } from './play.js';
+import { wake, account, signIn, signInReady, accountBox } from './lib/account.js';
 import { stageCount } from './logic/stages.js';
 import { room, host, join, askName, seatText } from './room.js';
 
@@ -39,16 +40,17 @@ function home() {
   const name = get('name');
   app.replaceChildren(
     h('header.hero', null,
-      h('div.herotop', null, button(name ? `Hi, ${name}` : 'Set your name', () => askName(home), { cls: 'link' }), soundButton()),
+      h('div.herotop', null, button(name ? `Hi, ${name}` : account() ? 'Your account' : 'Set your name', () => (account() ? accountBox(() => askName(home)) : askName(home)), { cls: 'link' }), !account() && signInReady() && button('Sign in', signIn, { cls: 'plain' }), soundButton()),
       h('div.herobody', null, wordmark(),
         h('div.pitch', null, h('p', null, `${LIST.length} games and ${LIST.reduce((n, g) => n + stageCount(g.id), 0).toLocaleString('en-IN')} levels. Play alone, share one phone, or race friends online.`),
           h('form.join', { onsubmit: (e) => { e.preventDefault(); join(code.value); } }, code, h('button.main', { type: 'submit' }, 'Join a room'))))),
     h('main.home', null,
+      !account() && signInReady() ? h('section.keep', null, h('div', null, h('h2', null, 'Keep your progress'), h('p', null, 'Sign in with your email to save scores, levels and unfinished games.')), button('Sign in', signIn, { cls: 'main' })) : null,
       runs.length ? h('section', null, h('h2', null, 'Carry on'), h('div.runs', null, runs.map(([G, r]) => h('a.run', { href: `#${G.id}-play`, style: { '--field': G.field }, class: G.dark ? 'night' : '' }, h('b', null, G.name), h('small', null, r.stage ? `Level ${r.stage}` : r.ms ? clock(r.ms) : r.mode === 'phone' ? 'On one phone' : r.mode ? 'With the computer' : ''))))) : null,
       h('section', null, h('h2', null, "Today's three"), h('p.sub', null, 'Everyone gets the same puzzles. New ones at midnight.'), h('div.dailies', null, dailies())),
       h('nav.jump', { 'aria-label': 'Kinds of game' }, GROUPS.map((g) => h('button', { type: 'button', onclick: () => document.getElementById('g-' + g.id).scrollIntoView({ behavior: 'smooth' }) }, g.name))),
       GROUPS.map((g) => h('section', { id: 'g-' + g.id }, h('h2', null, g.name), h('p.sub', null, g.note), h('div.shelf', null, LIST.filter((x) => x.group === g.id).map(card))))),
-    h('footer', null, h('p', null, 'Funzone is made by Njure Group.'), h('p', null, 'Your name, best results and unfinished games stay on this device. Online rooms share only the name you type.')));
+    h('footer', null, h('p', null, 'Funzone is made by Njure Group.'), h('p', null, 'Without an account, your progress stays on this device. If you sign in, we keep your email, name, scores, levels and saved games so they follow you, and you can delete them at any time. Online rooms share only your name.')));
 }
 
 // The ladder of numbered levels. You can skip ahead by two, so one hard puzzle never blocks you.
@@ -108,5 +110,8 @@ async function route() {
   }
 }
 addEventListener('hashchange', route);
+// Progress arrived from the account: redraw the home page or a game's page, but never a game in play.
+addEventListener('fz-account', () => { const [a, b] = location.hash.slice(1).split('-'); if (b || document.querySelector('dialog[open]') || document.activeElement?.id === 'code') return; const y = scrollY; if (GAMES[a]) game(a); else home(); scrollTo(0, y); });
+wake();
 route();
 export { help };

@@ -1,6 +1,8 @@
 // Funzone's online server: hands out room codes and passes each room to its own Durable Object.
 import { RULES } from '../public/js/logic/index.js';
+import { auth } from './auth.js';
 export { Room } from './room.js';
+export { Account } from './account.js';
 
 // No vowels, so a code never spells a word. No letters that look alike.
 const LETTERS = 'BCDFGHJKMNPQRSTVWXZ';
@@ -20,6 +22,7 @@ export default {
     }
     if (top !== 'api') return env.ASSETS.fetch(request);
     if (a === 'health') return json({ ok: true, app: 'funzone' });
+    if (a === 'auth' || a === 'sync') return sameSite(request, url) && (request.method === 'GET' || request.headers.get('Sec-Fetch-Site') !== 'cross-site') ? auth(request, env, url, a === 'sync' ? 'sync' : b) : json({ error: 'Not allowed' }, 403);
     if (a !== 'rooms') return json({ error: 'Not found' }, 404);
     if (!sameSite(request, url)) return json({ error: 'Not allowed' }, 403);
 
