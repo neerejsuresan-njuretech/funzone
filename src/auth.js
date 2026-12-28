@@ -15,12 +15,15 @@ async function mail(env, to, code) {
   const from = env.MAIL_FROM || 'Funzone <login@njuregroup.in>', subject = `${code} is your Funzone code`;
   const text = `Your Funzone sign-in code is ${code}\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\nFunzone, by Njure Group\nhttps://funzone.njuregroup.in`;
   const html = `<div style="background:#ffc527;padding:32px 16px;font-family:Arial,sans-serif;color:#241a3d"><div style="max-width:420px;margin:0 auto;background:#ffffff;border-radius:20px;padding:28px 24px"><p style="font-size:22px;font-weight:bold;margin:0 0 14px">Your Funzone code</p><p style="font-size:40px;font-weight:bold;letter-spacing:8px;margin:0 0 14px">${code}</p><p style="font-size:16px;line-height:1.5;margin:0">Type it into the page where you asked for it. It works for 10 minutes.</p><p style="font-size:14px;line-height:1.5;color:#665b80;margin:18px 0 0">If you did not ask for this, you can ignore this email.</p></div></div>`;
-  if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD) { try { await gmail(env, { to, subject, text, html }); return true; } catch (e) { console.error('Gmail sending failed at', e?.message); return false; } }
+  // Our own address first. If that service is down or out of emails for the day, Gmail takes over.
   if (env.RESEND_API_KEY) {
-    const r = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from, to: [to], subject, text, html }) });
-    if (!r.ok) { console.error('Email service answered', r.status); return false; } // never log the address or the code
-    return true;
+    try {
+      const r = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from, to: [to], subject, text, html }) });
+      if (r.ok) return true; console.error('Email service answered', r.status); // never log the address or the code
+    } catch (e) { console.error('Email service failed', e?.name); }
   }
+  if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD) { try { await gmail(env, { to, subject, text, html }); return true; } catch (e) { console.error('Gmail sending failed at', e?.message); return false; } }
+  if (!env.EMAIL) return false;
   try { const m = /^(.*?)\s*<(.+)>$/.exec(from); await env.EMAIL.send({ from: m ? { email: m[2], name: m[1] } : from, to, subject, text, html }); return true; } catch (e) { console.error('Email sending failed', e?.code); return false; }
 }
 

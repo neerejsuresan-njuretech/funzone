@@ -44,7 +44,7 @@ Sign-in stays hidden until an email sender is set up. Use one of these:
 - add a secret named `RESEND_API_KEY` to the funzone Worker in the Cloudflare dashboard, after verifying njuregroup.in at resend.com, or
 - on the Workers Paid plan, set up Email Sending for njuregroup.in and add `"send_email": [{ "name": "EMAIL" }]` to `wrangler.jsonc`.
 
-With Gmail, codes come from that Gmail address. Otherwise they come from `login@njuregroup.in`. Set a variable named `MAIL_FROM` to change that.
+If both Resend and Gmail are set, Resend sends and Gmail takes over when it fails. With Gmail, codes come from that Gmail address. Otherwise they come from `login@njuregroup.in`. Set a variable named `MAIL_FROM` to change that.
 
 ## Tests
 
