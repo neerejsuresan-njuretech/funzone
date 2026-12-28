@@ -1,0 +1,70 @@
+# Funzone
+
+> 45 free browser games by Njure Entertainments, part of Njure Group (Kozhikode, Kerala, India). Play alone, share one phone, or play online with friends using a four-letter room code. Nothing to install, and an account is optional.
+
+Website: https://funzone.njuregroup.in
+
+## Live action
+
+Both of you move at the same time.
+
+- [Kalari Fight](https://funzone.njuregroup.in/games/kalari-fight): Kalari Fight is a quick one-on-one fighting game named after Kalaripayattu, the martial art of Kerala. Punch, kick, guard and jump to win the most rounds, against the computer or a friend.
+- [Air Hockey](https://funzone.njuregroup.in/games/air-hockey): Air Hockey for one or two players in the browser. Play the computer, share one phone, or play online from two phones.
+- [Trails](https://funzone.njuregroup.in/games/trails): Trails is a light-trail game. Everyone draws a line that never stops growing, and the last player who has not hit a wall or a line wins the round.
+- [Boat Race](https://funzone.njuregroup.in/games/boat-race): Boat Race is a rowing game inspired by the snake boat races of Kerala, known as vallam kali. Tap left and right in a steady beat to drive your crew over the line. Up to eight people can race online.
+- [Sumo Push](https://funzone.njuregroup.in/games/sumo-push): Sumo Push is a physics game for two to four players. Bump the other wrestlers out of a ring that keeps shrinking.
+
+## Puzzles
+
+Take your time alone, or race friends to finish first.
+
+- [Arrow Escape](https://funzone.njuregroup.in/games/arrow-escape): Arrow Escape is an arrow puzzle. Each tap sends an arrow off the board the way it points, and the trick is finding the order that clears them all.
+- [Threads](https://funzone.njuregroup.in/games/threads): Threads is a colour-connecting puzzle of the kind also called Numberlink. Join each pair of pins without crossing threads, and fill the whole board.
+- [Untangle](https://funzone.njuregroup.in/games/untangle): Untangle is a string puzzle. Move the knots until no two strings cross. It starts with 7 knots and goes up to 24.
+- [Bead Sort](https://funzone.njuregroup.in/games/bead-sort): Bead Sort is a colour sorting puzzle like ball sort and water sort. Move beads between strings until each string holds a single colour.
+- [Sudoku](https://funzone.njuregroup.in/games/sudoku): Free online Sudoku with five strengths, from Gentle to Expert, and 100 numbered puzzles. Pencil in notes, see clashes in red, and race friends on the same puzzle.
+- [2048](https://funzone.njuregroup.in/games/2048): 2048 is the number-sliding puzzle where equal tiles join into one. Aim for 256 to warm up, for 2048 itself, or for 4096.
+- [Mine Sweep](https://funzone.njuregroup.in/games/mine-sweep): Mine Sweep is a Minesweeper game where every board can be solved by thinking, never by guessing. It works with a finger as well as a mouse.
+- [Slide](https://funzone.njuregroup.in/games/sliding-puzzle): Slide is the classic sliding number puzzle, also called the 15 puzzle. Play it at 3 by 3, 4 by 4, 5 by 5 or 6 by 6.
+- [Word Guess](https://funzone.njuregroup.in/games/word-guess): Word Guess gives you six tries to find a hidden word of 4, 5 or 6 letters. It only uses everyday words, and you can play as many as you like.
+- [Nonogram](https://funzone.njuregroup.in/games/nonogram): Nonograms are picture puzzles, also called picross or griddlers. Use the numbers beside each row and column to work out which squares are filled.
+- [Pipes](https://funzone.njuregroup.in/games/pipes): Pipes is a turning puzzle. Rotate each piece until water from the tap reaches every pipe on the board, with none left dry.
+- [Lights Off](https://funzone.njuregroup.in/games/lights-off): Lights Off is a logic puzzle where each lamp also switches its neighbours. Find the taps that leave the whole board dark, from 3 by 3 up to 7 by 7.
+- [Word Search](https://funzone.njuregroup.in/games/word-search): A free word search with four sizes and 100 numbered puzzles. Drag across the letters to mark each word on the list.
+- [Maze](https://funzone.njuregroup.in/games/maze): Trace a path through 100 mazes, from small ones to huge ones. Drag back over your trail to undo a wrong turn.
+- [One Line](https://funzone.njuregroup.in/games/one-line): One Line is a one-stroke puzzle. Draw a single line that visits every tile once, without lifting it or using a tile twice.
+- [Car Park](https://funzone.njuregroup.in/games/car-park): Car Park is a sliding block puzzle. Move the parked cars forwards and backwards until the red car can drive out.
+- [Ring Tower](https://funzone.njuregroup.in/games/ring-tower): Ring Tower is the Tower of Hanoi, the old puzzle of moving a pile of rings from post to post without putting a big ring on a small one.
+- [Peg Jump](https://funzone.njuregroup.in/games/peg-jump): Peg Jump is peg solitaire. Jump pegs over each other until only one is left. Boards start with 6 pegs and go up to 21.
+- [Suns and Moons](https://funzone.njuregroup.in/games/suns-and-moons): Suns and Moons is a binary puzzle, also called Binairo or Takuzu. Fill the grid with two symbols so that every row and column is balanced.
+
+## Quick play
+
+One minute or so. Highest score wins.
+
+- [Fruit Slice](https://funzone.njuregroup.in/games/fruit-slice): Fruit Slice is a one-minute fruit cutting game. Swipe through as much fruit as you can and stay away from the crackers.
+- [Bead String](https://funzone.njuregroup.in/games/bead-string): Bead String is a one-minute colour matching game. Drag through touching beads of one colour. The longer the string, the more it is worth.
+- [Snake](https://funzone.njuregroup.in/games/snake): The classic Snake game with mangoes. Steer with swipes or arrow keys, grow longer with each mango, and do not bite your own tail.
+- [Brick Breaker](https://funzone.njuregroup.in/games/brick-breaker): Brick Breaker is the bat-and-ball classic. Knock out bricks, catch falling stars for a wider bat or an extra ball, and keep the ball up.
+- [Stack Up](https://funzone.njuregroup.in/games/stack-up): Stack Up is a one-tap tower building game. Drop each sliding block squarely on the last, because whatever hangs over is cut off.
+- [Block Fit](https://funzone.njuregroup.in/games/block-fit): Block Fit is a block puzzle on a square board. Place the pieces you are given and clear full rows and columns to make room.
+- [Quick Maths](https://funzone.njuregroup.in/games/quick-maths): Quick Maths is a one-minute mental arithmetic game. Pick the right answer fast and keep a run going for more points.
+- [Bubble Pop](https://funzone.njuregroup.in/games/bubble-pop): Bubble Pop is a bubble shooter. Aim, join three or more of one colour, and drop the bubbles left hanging for double points.
+- [Crab Tap](https://funzone.njuregroup.in/games/crab-tap): Crab Tap is a 45-second reaction game of the whack-a-mole kind. Tap the crabs as they pop up and leave the grey shells alone.
+- [Kite Flight](https://funzone.njuregroup.in/games/kite-flight): Kite Flight is a one-tap flying game. Lift the kite, let it drop, and slip through the gaps between the palms.
+- [Echo](https://funzone.njuregroup.in/games/echo): Echo is a memory game played on drums. Watch the pattern, repeat it, and see how long it can get before you lose the beat.
+
+## Board games
+
+Take turns with the computer, on one phone or online.
+
+- [Four in a Row](https://funzone.njuregroup.in/games/four-in-a-row): Four in a Row for two players. Drop discs into the columns and be first to line up four. Play the computer, share one phone, or send a friend a room code.
+- [Dots and Boxes](https://funzone.njuregroup.in/games/dots-and-boxes): Dots and Boxes is the pencil-and-paper game for two to four players. Draw lines, close boxes and go again each time you win one.
+- [Memory Match](https://funzone.njuregroup.in/games/memory-match): Memory Match is the card pairs game, also called Concentration or Pelmanism. Up to six people can play, with 16, 24 or 36 cards.
+- [Reversi](https://funzone.njuregroup.in/games/reversi): Reversi, also known as Othello, is a two-player board game of trapping and turning discs. Play the computer at three strengths, or a friend.
+- [Checkers](https://funzone.njuregroup.in/games/checkers): Checkers, called draughts in India and Britain, for two players. Take pieces by jumping, and crown a king at the far side.
+- [Tic Tac Toe](https://funzone.njuregroup.in/games/tic-tac-toe): Tic Tac Toe, or noughts and crosses. Play the quick 3 by 3 game, or a 5 by 5 board where it takes four in a line.
+- [Five in a Row](https://funzone.njuregroup.in/games/five-in-a-row): Five in a Row, also called Gomoku, is a two-player stone game. Get five in a line on a board of up to 15 by 15.
+- [Snakes and Ladders](https://funzone.njuregroup.in/games/snakes-and-ladders): Snakes and Ladders for two to six players, on one phone or online. The board game began in India, and this one runs from 1 to 100.
+- [Pallanguzhi](https://funzone.njuregroup.in/games/pallanguzhi): Pallanguzhi is a traditional South Indian mancala game of sowing seeds around a wooden board. Play it against the computer, on one phone, or online with family.
+- [Sea Battle](https://funzone.njuregroup.in/games/sea-battle): Sea Battle is the guessing game of hidden ships for two players. Fire at the other sea, and sink the whole fleet before yours is found.

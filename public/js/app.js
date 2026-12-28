@@ -5,6 +5,7 @@ import { RULES } from './logic/index.js';
 import { rng } from './logic/rng.js';
 import { slide } from './logic/slide.js';
 import { GAMES, GROUPS, LIST } from './games.js';
+import { GUIDES } from './guides.js';
 import { app, go, paint, cover, choose, soundButton, sfx, burst, help } from './shell.js';
 import { begin, play, SKILLS, beginStage, nextStage, cleared } from './play.js';
 import { wake, account, signIn, signInReady, accountBox } from './lib/account.js';
@@ -50,7 +51,7 @@ function home() {
       h('section', null, h('h2', null, "Today's three"), h('p.sub', null, 'Everyone gets the same puzzles. New ones at midnight.'), h('div.dailies', null, dailies())),
       h('nav.jump', { 'aria-label': 'Kinds of game' }, GROUPS.map((g) => h('button', { type: 'button', onclick: () => document.getElementById('g-' + g.id).scrollIntoView({ behavior: 'smooth' }) }, g.name))),
       GROUPS.map((g) => h('section', { id: 'g-' + g.id }, h('h2', null, g.name), h('p.sub', null, g.note), h('div.shelf', null, LIST.filter((x) => x.group === g.id).map(card))))),
-    h('footer', null, h('p', null, 'Funzone is made by Njure Entertainments.'), h('p', null, 'Without an account, your progress stays on this device. If you sign in, we keep your email, name, scores, levels and saved games so they follow you, and you can delete them at any time. Online rooms share only your name.')));
+    h('footer', null, h('details', null, h('summary', null, 'How to play each game'), h('p.guides', null, LIST.map((G) => h('a', { href: GUIDES[G.id] }, G.name)))), h('p', null, 'Funzone is made by ', h('a', { href: 'https://njuregroup.in/verticals/#njure-entertainments' }, 'Njure Entertainments'), '.'), h('p', null, 'Without an account, your progress stays on this device. If you sign in, we keep your email, name, scores, levels and saved games so they follow you, and you can delete them at any time. Online rooms share only your name.')));
 }
 
 // The ladder of numbered levels. You can skip ahead by two, so one hard puzzle never blocks you.

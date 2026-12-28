@@ -19,6 +19,10 @@
 
 Arcade scores are counted on the player's phone. The server only rejects scores that are impossibly high.
 
+## Pages for search engines
+
+The games are drawn by scripts, which search engines and AI tools read poorly. So each game also has a plain page, such as `/games/sudoku`, with its rules, sizes and a Play button. `tools/pages.mjs` writes those pages, the list inside `public/index.html`, `robots.txt`, `sitemap.xml` and `llms.txt` from `public/js/games.js`. After adding or changing a game, add its line in that file and run `npm run pages`, then `npm run covers` for its share picture. Do not edit those files by hand.
+
 ## Run it on a computer
 
     npm install

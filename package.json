@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "pages": "node tools/pages.mjs",
+    "covers": "node tools/covers.mjs",
     "test": "node test/rules.test.mjs",
     "test:online": "node test/online.test.mjs",
     "test:play": "node test/play.test.mjs",

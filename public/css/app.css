@@ -148,3 +148,9 @@ dialog { border: 0; padding: 0; background: none; width: min(100% - 24px, 440px)
 
 /* Accounts */
 .herotop { gap: 10px } .herotop > :first-child { margin-right: auto } .herotop .plain { min-height: 44px } .keep { background: #ffe39a; color: #241a3d; border-radius: 20px; padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between } .keep > div { flex: 1 1 230px } .keep h2 { font-size: 23px } .keep .main { background: #241a3d; color: #fff } .err:empty { display: none } .err { color: var(--red); font-weight: 700 } .codebox { font-size: 30px; letter-spacing: .3em; text-align: center } .pairs { display: flex; flex-wrap: wrap; gap: 4px 20px }
+
+/* Pages made by tools/pages.mjs */
+.home .shelf { margin-top: 12px } .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0 } .facts dt { font-weight: 700 } .facts dd { margin: 0 }
+.poster p { font-size: 19px; line-height: 1.35 } a.main.big { width: 100% }
+.plainhome { border-radius: 0; min-height: 100dvh } .plainhome h1 { font-size: clamp(30px, 6vw, 44px); margin-bottom: 8px } .plainhome ul, .guides { display: flex; flex-wrap: wrap; gap: 4px 18px } .plainhome a, .guides a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700 }
+footer details { max-width: 1080px; margin: 0 auto 10px } footer summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 4px } footer a { color: inherit }

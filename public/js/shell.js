@@ -19,7 +19,7 @@ export function paint(g) {
   document.body.style.setProperty('--field', f);
   document.body.classList.toggle('night', !!g?.dark);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', f);
-  document.title = g ? `${g.name} on Funzone` : 'Funzone';
+  document.title = g ? `${g.name} on Funzone` : 'Funzone: 45 free online games to play with friends';
 }
 export const cover = (g) => drawing(g.art, '0 0 120 84', 'cover');
 
