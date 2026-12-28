@@ -38,18 +38,20 @@ To deploy from a computer instead: `npx wrangler login`, then `npm run deploy`.
 
 Players can sign in with their email. We send a 6-digit code; there are no passwords. `src/auth.js` handles signing in and the email, `src/account.js` is a Durable Object for each player, and `public/js/logic/progress.js` joins progress from two devices.
 
-Sign-in stays hidden until an email sender is set up. Either:
+Sign-in stays hidden until an email sender is set up. Use one of these:
 
+- add two secrets to the funzone Worker in the Cloudflare dashboard: `GMAIL_USER` (the Gmail address) and `GMAIL_APP_PASSWORD` (an app password for it), or
 - add a secret named `RESEND_API_KEY` to the funzone Worker in the Cloudflare dashboard, after verifying njuregroup.in at resend.com, or
 - on the Workers Paid plan, set up Email Sending for njuregroup.in and add `"send_email": [{ "name": "EMAIL" }]` to `wrangler.jsonc`.
 
-Codes come from `login@njuregroup.in`. Set a variable named `MAIL_FROM` to change that.
+With Gmail, codes come from that Gmail address. Otherwise they come from `login@njuregroup.in`. Set a variable named `MAIL_FROM` to change that.
 
 ## Tests
 
     npm test                 rules of every game
     npm run test:online      several players in real rooms (needs npm run dev running)
     npm run test:accounts    signing in, two devices and attacks (starts its own server)
+    npm run test:mail        sending through a pretend Gmail server
     npm run test:play        plays every game through the screen (needs npm run dev and Chromium)
 
 ## Numbered levels

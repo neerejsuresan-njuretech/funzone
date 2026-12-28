@@ -1,9 +1,10 @@
 // Sign-in by email: ask for a code, type it in, and stay signed in with a cookie that page scripts cannot read.
 import { hash } from './account.js';
+import { gmail } from './gmail.js';
 
 const json = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { 'cache-control': 'no-store', ...headers } });
 const EMAIL = /^[^\s@<>"',;:()[\]\\]{1,64}@[a-z0-9](?:[a-z0-9.-]{0,180}[a-z0-9])?\.[a-z]{2,24}$/;
-export const canMail = (env) => !!(env.RESEND_API_KEY || env.EMAIL);
+export const canMail = (env) => !!((env.GMAIL_USER && env.GMAIL_APP_PASSWORD) || env.RESEND_API_KEY || env.EMAIL);
 const cookieName = (url) => (url.protocol === 'https:' ? '__Host-fz' : 'fz');
 const cookie = (url, value, age) => `${cookieName(url)}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${url.protocol === 'https:' ? '; Secure' : ''}`;
 function session(request, url, env) {
@@ -14,6 +15,7 @@ async function mail(env, to, code) {
   const from = env.MAIL_FROM || 'Funzone <login@njuregroup.in>', subject = `${code} is your Funzone code`;
   const text = `Your Funzone sign-in code is ${code}\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\nFunzone, by Njure Group\nhttps://funzone.njuregroup.in`;
   const html = `<div style="background:#ffc527;padding:32px 16px;font-family:Arial,sans-serif;color:#241a3d"><div style="max-width:420px;margin:0 auto;background:#ffffff;border-radius:20px;padding:28px 24px"><p style="font-size:22px;font-weight:bold;margin:0 0 14px">Your Funzone code</p><p style="font-size:40px;font-weight:bold;letter-spacing:8px;margin:0 0 14px">${code}</p><p style="font-size:16px;line-height:1.5;margin:0">Type it into the page where you asked for it. It works for 10 minutes.</p><p style="font-size:14px;line-height:1.5;color:#665b80;margin:18px 0 0">If you did not ask for this, you can ignore this email.</p></div></div>`;
+  if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD) { try { await gmail(env, { to, subject, text, html }); return true; } catch (e) { console.error('Gmail sending failed at', e?.message); return false; } }
   if (env.RESEND_API_KEY) {
     const r = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from, to: [to], subject, text, html }) });
     if (!r.ok) { console.error('Email service answered', r.status); return false; } // never log the address or the code

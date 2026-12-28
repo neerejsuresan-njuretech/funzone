@@ -8,7 +8,8 @@
     "test": "node test/rules.test.mjs",
     "test:online": "node test/online.test.mjs",
     "test:play": "node test/play.test.mjs",
-    "test:accounts": "node test/accounts.test.mjs"
+    "test:accounts": "node test/accounts.test.mjs",
+    "test:mail": "node test/mail.test.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1",
