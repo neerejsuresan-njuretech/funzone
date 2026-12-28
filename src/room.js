@@ -116,7 +116,7 @@ export class Room extends DurableObject {
       seed: race && R.phase !== 'lobby' ? R.seed : undefined,
       state: g.kind === 'turns' && R.state ? (g.view ? g.view(R.state) : R.state) : g.kind === 'live' && R.phase === 'over' ? R.state : undefined,
     };
-    for (const { ws, a } of list) if (a.id) try { ws.send(JSON.stringify({ ...body, you: a.id })); } catch { /* closing */ }
+    for (const { ws, a } of list) if (a.id) try { ws.send(JSON.stringify({ ...body, ...(g.secret && R.state ? { state: g.view(R.state, R.players.find((p) => p.id === a.id)?.seat ?? -1) } : {}), you: a.id })); } catch { /* closing */ }
   }
   shout(msg) { const s = JSON.stringify(msg); for (const { ws, a } of this.sockets()) if (a.id) try { ws.send(s); } catch { /* closing */ } }
 

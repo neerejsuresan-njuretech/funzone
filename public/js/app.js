@@ -1,12 +1,13 @@
 // Funzone: the home page, each game's page, and moving between them.
-import { h, button, clock, toast } from './lib/dom.js';
+import { h, button, clock, toast, dialog } from './lib/dom.js';
 import { get, set, best, today } from './lib/store.js';
 import { RULES } from './logic/index.js';
 import { rng } from './logic/rng.js';
 import { slide } from './logic/slide.js';
 import { GAMES, GROUPS, LIST } from './games.js';
 import { app, go, paint, cover, choose, soundButton, sfx, burst, help } from './shell.js';
-import { begin, play, SKILLS } from './play.js';
+import { begin, play, SKILLS, beginStage, nextStage, cleared } from './play.js';
+import { stageCount } from './logic/stages.js';
 import { room, host, join, askName, seatText } from './room.js';
 
 /* ---------- Home ---------- */
@@ -24,7 +25,7 @@ function wordmark() {
   draw();
   return h('div.hero-mark', null, box, line);
 }
-const card = (G) => h('a.card', { href: '#' + G.id, style: { '--field': G.field }, class: G.dark ? 'night' : '' }, cover(G), h('b', null, G.name));
+const card = (G) => h('a.card', { href: '#' + G.id, style: { '--field': G.field }, class: G.dark ? 'night' : '' }, cover(G), h('b', null, G.name), stageCount(G.id) ? h('small', null, `Level ${nextStage(G.id)} of ${stageCount(G.id)}`) : null);
 
 function dailies() {
   const day = today(), r = rng('daily' + day), pool = r.shuffle(LIST.filter((g) => RULES[g.id].kind === 'solve' && g.id !== 'merge')).slice(0, 3), saved = get('daily', {}), won = saved.day === day ? saved.done : {};
@@ -40,14 +41,22 @@ function home() {
     h('header.hero', null,
       h('div.herotop', null, button(name ? `Hi, ${name}` : 'Set your name', () => askName(home), { cls: 'link' }), soundButton()),
       h('div.herobody', null, wordmark(),
-        h('div.pitch', null, h('p', null, `${LIST.length} games. Play alone, share one phone, or race friends online.`),
+        h('div.pitch', null, h('p', null, `${LIST.length} games and ${LIST.reduce((n, g) => n + stageCount(g.id), 0).toLocaleString('en-IN')} levels. Play alone, share one phone, or race friends online.`),
           h('form.join', { onsubmit: (e) => { e.preventDefault(); join(code.value); } }, code, h('button.main', { type: 'submit' }, 'Join a room'))))),
     h('main.home', null,
-      runs.length ? h('section', null, h('h2', null, 'Carry on'), h('div.runs', null, runs.map(([G, r]) => h('a.run', { href: `#${G.id}-play`, style: { '--field': G.field }, class: G.dark ? 'night' : '' }, h('b', null, G.name), h('small', null, r.ms ? clock(r.ms) : r.mode === 'phone' ? 'On one phone' : r.mode ? 'With the computer' : ''))))) : null,
+      runs.length ? h('section', null, h('h2', null, 'Carry on'), h('div.runs', null, runs.map(([G, r]) => h('a.run', { href: `#${G.id}-play`, style: { '--field': G.field }, class: G.dark ? 'night' : '' }, h('b', null, G.name), h('small', null, r.stage ? `Level ${r.stage}` : r.ms ? clock(r.ms) : r.mode === 'phone' ? 'On one phone' : r.mode ? 'With the computer' : ''))))) : null,
       h('section', null, h('h2', null, "Today's three"), h('p.sub', null, 'Everyone gets the same puzzles. New ones at midnight.'), h('div.dailies', null, dailies())),
       h('nav.jump', { 'aria-label': 'Kinds of game' }, GROUPS.map((g) => h('button', { type: 'button', onclick: () => document.getElementById('g-' + g.id).scrollIntoView({ behavior: 'smooth' }) }, g.name))),
       GROUPS.map((g) => h('section', { id: 'g-' + g.id }, h('h2', null, g.name), h('p.sub', null, g.note), h('div.shelf', null, LIST.filter((x) => x.group === g.id).map(card))))),
     h('footer', null, h('p', null, 'Funzone is made by Njure Group.'), h('p', null, 'Your name, best results and unfinished games stay on this device. Online rooms share only the name you type.')));
+}
+
+// The ladder of numbered levels. You can skip ahead by two, so one hard puzzle never blocks you.
+function ladder(id) {
+  const total = stageCount(id), did = cleared(id), next = nextStage(id), n = Object.keys(did).length;
+  if (!total) return null;
+  const pick = () => { const d = dialog(`${GAMES[id].name} levels`, h('div.stages', null, Array.from({ length: total }, (_, i) => i + 1).map((k) => h('button' + (did[k] != null ? '.did' : k === next ? '.next' : ''), { type: 'button', disabled: did[k] == null && k > next + 2, 'aria-label': `Level ${k}${did[k] != null ? ', done' : ''}`, onclick: () => { d.close(); beginStage(id, k); } }, String(k)))), h('form', { method: 'dialog' }, h('button.main', null, 'Close'))); d.querySelector('.next')?.scrollIntoView({ block: 'center' }); };
+  return h('div.panel', null, h('h2', null, 'Levels'), h('p', null, n ? `${n} of ${total} done` : RULES[id].kind === 'solve' ? `${total} puzzles that get harder as you go.` : `${total} levels, each with a score to reach.`), h('div.bars', null, h('i', { style: { width: `${(n / total) * 100}%` } })), h('div.climb', null, button(`Play level ${next}`, () => beginStage(id, next), { cls: 'main big', icon: 'play' }), button('All levels', pick, { cls: 'plain' })));
 }
 
 /* ---------- One game's page ---------- */
@@ -67,7 +76,9 @@ function game(id) {
       h('div.poster', null, cover(G), h('h1', null, G.name), h('ul.how', null, G.how.map((x) => h('li', null, x))), G.keys && h('p.small.keys', null, G.keys)),
       h('div.setup', null,
         run && (run.data || run.state) ? h('div.panel', null, main(run.daily ? "Carry on with today's puzzle" : 'Carry on', () => go(id + '-play'), 'play')) : null,
+        ladder(id),
         h('div.panel', null,
+          stageCount(id) ? h('h2', null, 'Free play') : null,
           levels.length > 1 ? twoUp(g.kind === 'arcade' ? 'Speed' : vs ? (g.kind === 'live' ? 'Length' : 'Board') : 'Level', levels, 'level') : null,
           vs ? [
             g.luck ? null : twoUp('Computer skill', SKILLS, 'skill'),

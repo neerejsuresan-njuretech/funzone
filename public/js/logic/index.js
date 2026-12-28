@@ -14,17 +14,21 @@ import pipes from './pipes.js';
 import wordsearch from './wordsearch.js';
 import * as turns from './turns.js';
 import * as live from './live.js';
+import * as more from './more.js';
+import { pallanguzhi, sea, sumo } from './more-games.js';
 
 // Arcade games run on the phone. Online, everyone plays the same start for `seconds` and the best score wins.
 // `cap` is the most points a second that a real player could reach; the server ignores anything above it.
-const pace = { easy: { name: 'Relaxed' }, medium: { name: 'Normal' }, hard: { name: 'Fast' } };
+const pace = { easy: { name: 'Relaxed' }, medium: { name: 'Normal' }, hard: { name: 'Fast' }, expert: { name: 'Extreme' } };
 const arcade = (id, seconds, cap, levels = pace, start = 'medium') => ({ id, kind: 'arcade', seconds, cap, levels, start });
 
 export const RULES = Object.fromEntries([
   sudoku, merge, mines, slide, word, nonogram, sort, lights, arrows, threads, untangle, pipes, wordsearch,
+  more.maze, more.oneline, more.parking, more.rings, more.pegs, more.suns,
   arcade('slice', 60, 60), arcade('beads', 60, 120), arcade('snake', 90, 30), arcade('bricks', 90, 80), arcade('stack', 60, 12), arcade('blocks', 120, 80, { classic: { name: 'Classic' } }, 'classic'), arcade('maths', 60, 6),
-  turns.tictac, turns.four, turns.five, turns.dots, turns.memory, turns.reversi, turns.checkers, turns.ladders,
-  live.fight, live.hockey, live.trails, live.boats,
+  arcade('bubble', 90, 60), arcade('crabs', 45, 12), arcade('kite', 60, 2), arcade('echo', 90, 4),
+  turns.tictac, turns.four, turns.five, turns.dots, turns.memory, turns.reversi, turns.checkers, turns.ladders, pallanguzhi, sea,
+  live.fight, live.hockey, live.trails, live.boats, sumo,
 ].map((g) => [g.id, g]));
 
 export const RACE_MAX = 8;

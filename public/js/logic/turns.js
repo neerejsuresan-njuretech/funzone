@@ -62,7 +62,7 @@ function inRow(id, levels, gravity) {
       const opts = g.options(s);
       if (skill === 0 && Math.random() < 0.45) return opts[Math.floor(Math.random() * opts.length)];
       if (s.k === 5) return fiveAi(s, p, skill, opts);
-      const depth = (s.w * s.h <= 9 ? [1, 3, 9] : gravity ? [1, 4, 6] : [1, 2, 4])[skill];
+      const depth = (s.w * s.h <= 9 ? [1, 3, 9] : gravity ? [1, 4, s.w > 7 ? 5 : 6] : [1, 2, 4])[skill];
       const ls = lines(s), b = s.board.slice(), foe = 1 - p, mid = (s.w - 1) / 2;
       const near = ls.reduce((m, l) => { l.forEach((c) => (m[c] ||= []).push(l)); return m; }, {});
       const wins = (at) => near[at].some((l) => l.every((c) => b[c] === b[at]));
@@ -118,15 +118,15 @@ function fiveAi(s, p, skill, opts) {
   return pick;
 }
 export const tictac = inRow('tictac', { small: { name: '3 by 3', w: 3, h: 3, k: 3 }, big: { name: '5 by 5, four in a row', w: 5, h: 5, k: 4 } }, false);
-export const four = inRow('four', { classic: { name: 'Classic', w: 7, h: 6, k: 4 } }, true);
-export const five = inRow('five', { small: { name: '10 by 10', w: 10, h: 10, k: 5 }, big: { name: '13 by 13', w: 13, h: 13, k: 5 } }, false);
+export const four = inRow('four', { classic: { name: 'Classic', w: 7, h: 6, k: 4 }, wide: { name: 'Wide, 9 by 7', w: 9, h: 7, k: 4 } }, true);
+export const five = inRow('five', { small: { name: '10 by 10', w: 10, h: 10, k: 5 }, big: { name: '13 by 13', w: 13, h: 13, k: 5 }, huge: { name: '15 by 15', w: 15, h: 15, k: 5 } }, false);
 
 /* ---------- Dots and Boxes ---------- */
 const boxEdges = (s, x, y) => [y * s.w + x, (y + 1) * s.w + x, (s.h + 1) * s.w + y * (s.w + 1) + x, (s.h + 1) * s.w + y * (s.w + 1) + x + 1];
 const boxesOf = (s) => (s.w > 0 ? Array.from({ length: s.w * s.h }, (_, i) => boxEdges(s, i % s.w, Math.floor(i / s.w))) : []);
 export const dots = {
   id: 'dots', kind: 'turns', min: 2, max: 4, start: 'small',
-  levels: { small: { name: '4 by 4 boxes', w: 4, h: 4 }, medium: { name: '5 by 5 boxes', w: 5, h: 5 }, large: { name: '6 by 7 boxes', w: 6, h: 7 } },
+  levels: { small: { name: '4 by 4 boxes', w: 4, h: 4 }, medium: { name: '5 by 5 boxes', w: 5, h: 5 }, large: { name: '6 by 7 boxes', w: 6, h: 7 }, huge: { name: '8 by 9 boxes', w: 8, h: 9 } },
   init(seed, n, level, first = 0) {
     const { w, h } = this.levels[level];
     return { ...base(n, first), w, h, edges: Array((h + 1) * w + h * (w + 1)).fill(-1), box: Array(w * h).fill(-1), last: -1 };

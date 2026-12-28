@@ -1,13 +1,13 @@
 # Funzone
 
-32 games for funzone.njuregroup.in. Every game can be played alone or online. Board games and live games can also be shared on one phone.
+45 games for funzone.njuregroup.in. Every game can be played alone or online. Board games and live games can also be shared on one phone.
 
 | Group | Games |
 | --- | --- |
-| Live action | Kalari Fight, Air Hockey, Trails, Boat Race |
-| Puzzles | Arrow Escape, Threads, Untangle, Bead Sort, Sudoku, 2048, Mine Sweep, Slide, Word Guess, Nonogram, Pipes, Lights Off, Word Search |
-| Quick play | Fruit Slice, Bead String, Snake, Brick Breaker, Stack Up, Block Fit, Quick Maths |
-| Board games | Four in a Row, Dots and Boxes, Memory Match, Reversi, Checkers, Tic Tac Toe, Five in a Row, Snakes and Ladders |
+| Live action | Kalari Fight, Air Hockey, Trails, Boat Race, Sumo Push |
+| Puzzles | Arrow Escape, Threads, Untangle, Bead Sort, Sudoku, 2048, Mine Sweep, Slide, Word Guess, Nonogram, Pipes, Lights Off, Word Search, Maze, One Line, Car Park, Ring Tower, Peg Jump, Suns and Moons |
+| Quick play | Fruit Slice, Bead String, Snake, Brick Breaker, Stack Up, Block Fit, Quick Maths, Bubble Pop, Crab Tap, Kite Flight, Echo |
+| Board games | Four in a Row, Dots and Boxes, Memory Match, Reversi, Checkers, Tic Tac Toe, Five in a Row, Snakes and Ladders, Pallanguzhi, Sea Battle |
 
 ## How it is built
 
@@ -39,6 +39,10 @@ To deploy from a computer instead: `npx wrangler login`, then `npm run deploy`.
     npm test                 rules of every game
     npm run test:online      several players in real rooms (needs npm run dev running)
     npm run test:play        plays every game through the screen (needs npm run dev and Chromium)
+
+## Numbered levels
+
+Puzzles have 100 numbered levels and quick-play games have 30. `public/js/logic/stages.js` sets how they climb and the scores to reach. Finished levels are kept on the player's device. The Car Park boards are made by `tools/car-parks.mjs`.
 
 ## Add a game
 

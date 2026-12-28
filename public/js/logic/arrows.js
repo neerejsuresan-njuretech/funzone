@@ -5,6 +5,7 @@ const LEVELS = {
   medium: { name: 'Medium', w: 8, h: 10 },
   hard: { name: 'Large', w: 10, h: 13 },
   expert: { name: 'Huge', w: 13, h: 17 },
+  master: { name: 'Giant', w: 15, h: 20 },
 };
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 

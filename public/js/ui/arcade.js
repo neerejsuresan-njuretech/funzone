@@ -3,12 +3,12 @@ import { h, canvas, frames, icon, calm } from '../lib/dom.js';
 import { rng } from '../logic/rng.js';
 
 const K = '#241a3d', W = '#fff', R = '#f0442f', Y = '#ffc21f', T = '#0b9c8a', B = '#2f6fed', P = '#ff86ab', V = '#7a4fe0', O = '#ff8a3c', G = '#5fbf4a';
-const PACE = { easy: 0.8, medium: 1, hard: 1.28 };
-const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
-const slab = (c, x, y, w, ht, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, ht, r); c.fill(); };
-const say = (c, str, x, y, size, f = K, a = 'center') => { c.font = `800 ${size}px "Baloo Chettan 2", sans-serif`; c.textAlign = a; c.textBaseline = 'middle'; c.fillStyle = f; c.fillText(str, x, y); };
+export const PACE = { easy: 0.8, medium: 1, hard: 1.28, expert: 1.55 };
+export const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+export const slab = (c, x, y, w, ht, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, ht, r); c.fill(); };
+export const say = (c, str, x, y, size, f = K, a = 'center') => { c.font = `800 ${size}px "Baloo Chettan 2", sans-serif`; c.textAlign = a; c.textBaseline = 'middle'; c.fillStyle = f; c.fillText(str, x, y); };
 // Little "+12" labels that float up and fade.
-const floats = () => { let list = []; return { add: (x, y, str, f = K) => list.push({ x, y, str, f, t: 0 }), draw(c, dt) { list = list.filter((q) => (q.t += dt) < 42); for (const q of list) { c.globalAlpha = 1 - q.t / 42; say(c, q.str, q.x, q.y - q.t * 0.7, 18, q.f); } c.globalAlpha = 1; } }; };
+export const floats = () => { let list = []; return { add: (x, y, str, f = K) => list.push({ x, y, str, f, t: 0 }), draw(c, dt) { list = list.filter((q) => (q.t += dt) < 42); for (const q of list) { c.globalAlpha = 1 - q.t / 42; say(c, q.str, q.x, q.y - q.t * 0.7, 18, q.f); } c.globalAlpha = 1; } }; };
 
 /* ---------- Fruit Slice ---------- */
 const FRUIT = [
@@ -284,7 +284,7 @@ export function maths(root, ctx) {
   const ask = h('div.sum', { role: 'status' }), streak = h('p.streak'), opts = Array.from({ length: 4 }, (_, i) => h('button.answer', { type: 'button', onclick: () => pick(i) }));
   root.append(h('div.mathbox', null, ask, h('div.answers', null, opts), streak));
   const make = () => {
-    n++; const hard = { easy: 0, medium: 1, hard: 2 }[ctx.level], up = Math.floor(n / 8), kind = r.int(hard ? 4 : 3); let a, b, v, str;
+    n++; const hard = { easy: 0, medium: 1, hard: 2, expert: 4 }[ctx.level], up = Math.floor(n / 8), kind = r.int(hard ? 4 : 3); let a, b, v, str;
     if (kind === 0) { a = 5 + r.int(20 + up * 12 + hard * 25); b = 3 + r.int(18 + up * 10 + hard * 20); v = a + b; str = `${a} + ${b}`; } else if (kind === 1) { b = 2 + r.int(15 + up * 8 + hard * 15); v = 2 + r.int(18 + up * 8 + hard * 12); a = v + b; str = `${a} − ${b}`; } else if (kind === 2) { a = 2 + r.int(7 + hard * 3); b = 2 + r.int(8 + hard * 2); v = a * b; str = `${a} × ${b}`; } else { b = 2 + r.int(8 + hard); v = 2 + r.int(10); a = v * b; str = `${a} ÷ ${b}`; }
     const list = new Set([v]); const near = [1, -1, 2, -2, 10, -10, b, -b, 3];
     while (list.size < 4) { const w = v + near[r.int(near.length)] * (r() < 0.8 ? 1 : 2); if (w > 0) list.add(w); }

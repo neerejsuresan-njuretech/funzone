@@ -29,6 +29,8 @@ const list = [
   { id: 'boats', group: 'live', name: 'Boat Race', field: '#4cc7b0', how: ['Tap left, then right, then left. Each stroke drives the boat.', 'Keep a steady beat. Tap too wildly and your crew gets tired.', 'First boat past the line wins.'], keys: 'Keyboard: left and right arrows. Second player: A and D.',
     art: r(0, 54, 120, 30, '#1f8f7c') + p('M6 46Q50 62 96 50Q108 46 112 22Q104 40 90 43Q50 50 6 46z', K) + [24, 36, 48, 60, 72].map((x) => c(x, 40, 4.500, W) + l(`M${x} 46L${x - 7} 62`, Y, 2.500)).join('') + l('M4 72q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0', '#8ee6d5', 3) },
 
+  { id: 'sumo', group: 'live', name: 'Sumo Push', field: '#f7b267', how: ['Drag to push your wrestler around the ring.', 'Bump the others out. The ring shrinks if you wait.', 'The last one inside wins the round.'], keys: 'Keyboard: arrow keys. Second player: W A S D.',
+    art: c(60, 42, 36, '#fff3dc') + c(60, 42, 32, '#e0924f') + c(46, 44, 13, R) + c(46, 44, 8, '#ffd9b0') + c(72, 38, 13, B) + c(72, 38, 8, '#ffd9b0') + l('M57 24l4 6M62 21l1 7', K, 3) },
   { id: 'arrows', group: 'puzzle', name: 'Arrow Escape', field: '#ffc21f', how: ['Tap an arrow to send it off the board the way it points.', 'If another arrow is in its way, it bounces back.', 'Clear every arrow to win.'],
     art: l('M22 66V36H40', K, 6) + arrow(47, 36, 90, K) + l('M64 68H92V44', R, 6) + arrow(92, 37, 0, R) + l('M100 16H70V24', B, 6) + arrow(70, 32, 180, B) + l('M42 14H28V18', T, 6) + arrow(20, 14, 270, T) + l('M28 14H26', T, 6) },
   { id: 'threads', group: 'puzzle', name: 'Threads', field: '#ffb0c8', how: ['Drag from a pin to the pin of the same colour.', 'Threads cannot cross.', 'Fill every square on the board to finish.'],
@@ -56,6 +58,18 @@ const list = [
   { id: 'wordsearch', group: 'puzzle', name: 'Word Search', field: '#cfe07a', how: ['Drag across letters to mark a word.', 'Words run in straight lines and can overlap.', 'Find every word on the list.'],
     art: r(22, 6, 76, 72, W, 8) + l('M34 20L86 64', Y, 13) + ['K', 'O', 'E', 'A', 'T', 'E', 'N', 'S', 'R'].map((ch, i) => t(34 + (i % 3) * 26, 26 + Math.floor(i / 3) * 22, 16, ch)).join('') },
 
+  { id: 'maze', group: 'puzzle', name: 'Maze', field: '#8ed1fc', how: ['Drag the red ball along the paths to the green spot.', 'Drag back over your trail to undo it.'], keys: 'Keyboard: arrow keys.',
+    art: r(24, 6, 72, 72, W, 8) + l('M34 16H86V68H34V30H70V52H50V42', K, 4) + c(40, 23, 5, R) + c(59, 48, 5, T) },
+  { id: 'oneline', group: 'puzzle', name: 'One Line', field: '#ffa8a8', how: ['Start at the dark dot and draw one line through every tile.', 'You cannot use a tile twice.', 'Drag back to undo.'], keys: 'Keyboard: arrow keys.',
+    art: grid(27, 9, 3, 3, 20, 3, (x, y, i) => (i === 4 ? '' : r(x, y, 20, 20, W, 5))) + l('M37 19H83V65H37V42', R, 8) + c(37, 19, 6, K) },
+  { id: 'parking', group: 'puzzle', name: 'Car Park', field: '#b5e48c', how: ['Drag cars forwards and backwards to clear a path.', 'Get the red car out through the gap on the right.'],
+    art: r(22, 8, 76, 68, W, 8) + r(28, 34, 32, 15, R, 5) + r(66, 14, 15, 36, B, 5) + r(28, 56, 48, 14, Y, 5) + r(28, 14, 30, 14, T, 5) + l('M88 42h14M97 37l5 5-5 5', K, 3) },
+  { id: 'rings', group: 'puzzle', name: 'Ring Tower', field: '#f9c6d7', how: ['Tap a post to lift its top ring, then tap where it goes.', 'A bigger ring cannot sit on a smaller one.', 'Move every ring to the green post.'],
+    art: [30, 60, 90].map((x, i) => l(`M${x} 18V68`, K, 4) + r(x - 14, 68, 28, 5, i === 2 ? T : K, 2)).join('') + r(17, 57, 26, 10, V, 4) + r(20, 46, 20, 10, B, 4) + r(23, 35, 14, 10, R, 4) + r(80, 57, 20, 10, Y, 4) },
+  { id: 'pegs', group: 'puzzle', name: 'Peg Jump', field: '#ffd6a5', how: ['Jump a peg over its neighbour into an empty hole.', 'The peg you jump over comes off.', 'Finish with one peg left.'],
+    art: r(26, 8, 68, 68, W, 14) + grid(37, 19, 4, 4, 0, 15.3, (x, y, i) => c(x, y, 5.5, [1, 5, 6, 9, 12].includes(i) ? B : i === 10 ? R : '#ddd3ee')) + l('M69 48q10-18 14 0', K, 3) },
+  { id: 'suns', group: 'puzzle', name: 'Suns and Moons', field: '#cddafd', how: ['Tap a square for a sun, again for a moon.', 'Each row and column has as many suns as moons.', 'Never put three of the same in a row.'],
+    art: grid(27, 9, 3, 3, 20, 3, (x, y, i) => r(x, y, 20, 20, W, 5) + ([0, 4, 5].includes(i) ? c(x + 10, y + 10, 6, Y) : [1, 3, 8].includes(i) ? c(x + 10, y + 10, 6.5, B) + c(x + 13, y + 8, 5, W) : '')) },
   { id: 'slice', group: 'arcade', name: 'Fruit Slice', field: '#ffd34f', timed: true, how: ['Swipe through the fruit to slice it.', 'Slice three or more in one swipe for a bonus.', 'Do not touch the crackers. Each one costs 10 points.'],
     art: p('M30 50a19 19 0 0 1 32-20z', R) + p('M35 48a13 13 0 0 1 22-14z', '#ff9d8a') + p('M38 60a19 19 0 0 0 31-19z', G) + p('M41 57a13 13 0 0 0 23-13z', '#ff7a5c') + l('M14 70L104 14', W, 5) + c(92, 56, 12, O) + p('M92 44q4-8 11-6q-3 7-11 6z', G) },
   { id: 'beads', group: 'arcade', name: 'Bead String', field: '#ff9fc0', timed: true, how: ['Drag through touching beads of one colour to string them.', 'Longer strings score much more.', 'Join the string back to itself to clear that whole colour.'],
@@ -71,6 +85,14 @@ const list = [
   { id: 'maths', group: 'arcade', name: 'Quick Maths', field: '#8fe0a6', timed: true, how: ['Pick the right answer as fast as you can.', 'A run of right answers earns more.', 'A wrong answer breaks the run and locks you out for a second.'],
     art: r(18, 14, 84, 26, W, 7) + t(60, 34, 20, '7 × 8') + r(18, 46, 25, 24, W, 6) + r(47.500, 46, 25, 24, K, 6) + r(77, 46, 25, 24, W, 6) + t(30.500, 63.500, 14, 54) + t(60, 63.500, 14, 56, W) + t(89.500, 63.500, 14, 64) },
 
+  { id: 'bubble', group: 'arcade', name: 'Bubble Pop', field: '#a0c4ff', how: ['Drag to aim and let go to shoot.', 'Join three or more of one colour to pop them.', 'Bubbles left hanging drop for double points. Do not let the wall reach the red line.'],
+    art: grid(26, 16, 5, 2, 0, 17, (x, y, i) => c(x + (i > 4 ? 8 : 0), y, 8, [R, R, B, Y, T, B, R, Y, Y, B][i])) + l('M60 70L74 48', K, 3) + c(60, 72, 8, R) },
+  { id: 'crabs', group: 'arcade', name: 'Crab Tap', field: '#ffe08f', timed: true, how: ['Tap crabs as they pop up. Red is 2 points, gold is 5.', 'Leave the grey shells alone. They cost 5.', 'Five in a row without a miss earns extra.'],
+    art: r(0, 58, 120, 26, '#eebf6a') + c(60, 48, 17, R) + c(36, 34, 8, R) + c(84, 34, 8, R) + l('M42 40l8 6M78 40l-8 6', R, 5) + c(54, 38, 4.5, W) + c(66, 38, 4.5, W) + c(54, 38, 2, K) + c(66, 38, 2, K) },
+  { id: 'kite', group: 'arcade', name: 'Kite Flight', field: '#9be7f0', how: ['Tap to lift the kite. Let it drop between taps.', 'Fly through the gaps between the palms.'], keys: 'Keyboard: space.',
+    art: r(88, 0, 11, 26, '#8a5a30') + r(88, 58, 11, 26, '#8a5a30') + l('M93 26l-14 4M93 26l14 4M93 58l-14-4M93 58l14-4', '#2f8a4c', 6) + p('M50 20L66 40 50 62 34 40z', R) + p('M50 20L66 40H50z', Y) + p('M50 62L34 40H50z', B) + l('M50 62q-8 10-20 6t-18 6', K, 2.5) },
+  { id: 'echo', group: 'arcade', name: 'Echo', field: '#d0bdf4', how: ['Watch the drums light up, then repeat the pattern.', 'It grows by one beat each time.', 'Longer patterns are worth more points.'], keys: 'Keyboard: 1 to 6.',
+    art: c(43, 26, 15, R) + c(77, 26, 15, B) + c(43, 59, 15, Y) + c(77, 59, 18, W) + c(77, 59, 14, T) },
   { id: 'four', group: 'board', name: 'Four in a Row', field: '#ffd873', how: ['Drop a disc into any column.', 'Four in a line wins: across, down or diagonal.'],
     art: r(17, 8, 86, 68, B, 8) + grid(29, 20, 5, 4, 0, 15.500, (x, y, i) => c(x, y, 6.300, [15, 17, 11, 7, 3].includes(i) ? R : [16, 12, 18].includes(i) ? Y : '#dfe9ff')) },
   { id: 'dots', group: 'board', name: 'Dots and Boxes', field: '#ffc4a3', how: ['Take turns drawing one line between two dots.', 'Close a box to win it and draw again.', 'The most boxes wins.'],
@@ -87,6 +109,10 @@ const list = [
     art: l('M22 14H98M22 28H98M22 42H98M22 56H98M22 70H98M32 8V76M46 8V76M60 8V76M74 8V76M88 8V76', '#a8773a', 1.600) + [[32, 70], [46, 56], [60, 42], [74, 28]].map(([x, y]) => c(x, y, 6, K)).join('') + [[46, 42], [60, 56], [88, 14]].map(([x, y]) => c(x, y, 6, W)).join('') },
   { id: 'ladders', group: 'board', name: 'Snakes and Ladders', field: '#9fe0c0', how: ['Roll the die and move. A six gives you another roll.', 'Climb ladders, slide down snakes.', 'You need the exact number to land on 100.'],
     art: grid(26, 8, 4, 4, 17, 0, (x, y, i) => r(x, y, 17, 17, (i + Math.floor(i / 4)) % 2 ? W : '#c8f0dc')) + l('M38 70L52 18M48 72L62 21M41 60l9 2M44 49l9 2M47 38l9 2M50 27l9 2', O, 3) + l('M82 18q-12 8-2 18t-4 20t-4 14', R, 6) + c(82, 17, 5, R) + c(83.500, 15.500, 1.300, W) },
+  { id: 'pallanguzhi', group: 'board', name: 'Pallanguzhi', field: '#e8a86b', how: ['Tap one of your pits. Its seeds drop one by one into the next pits.', 'After the last seed, the next pit is picked up and sown too.', 'If the next pit is empty, you win the seeds in the pit after it.', 'The most seeds at the end wins. House rules differ, and these are ours.'],
+    art: r(12, 18, 96, 48, '#8a4f26', 20) + grid(27, 31, 5, 2, 0, 0, () => '') + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => { const x = 26 + (i % 5) * 17, y = i < 5 ? 31 : 53; return c(x, y, 7.5, '#5d3114') + [0, 1, 2].slice(0, 1 + (i % 3)).map((k) => c(x - 2.5 + k * 2.8, y - 1 + (k % 2) * 3, 2, '#fff0d0')).join(''); }).join('') },
+  { id: 'sea', group: 'board', name: 'Sea Battle', field: '#8ecae6', how: ['Fire at the other sea to find hidden ships.', 'A hit gives you another shot. White means a splash.', 'Sink the whole fleet to win. Ships never touch each other.'],
+    art: r(0, 54, 120, 30, '#1d5fae') + p('M26 44H94L84 62H36z', K) + r(46, 32, 26, 12, '#55506b', 2) + r(54, 20, 8, 12, R, 1) + l('M72 36H88', K, 4) + l('M8 68q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0', '#8ecae6', 3) + c(100, 24, 5, Y) },
 ];
 export const GAMES = Object.fromEntries(list.map((g) => [g.id, g]));
 export const LIST = list;

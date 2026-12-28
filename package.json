@@ -1,7 +1,7 @@
 {
   "name": "funzone",
   "version": "1.0.0",
-  "description": "32 games for funzone.njuregroup.in",
+  "description": "45 games for funzone.njuregroup.in",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

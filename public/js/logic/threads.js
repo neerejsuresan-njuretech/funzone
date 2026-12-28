@@ -5,6 +5,7 @@ const LEVELS = {
   medium: { name: '6 by 6', n: 6, pairs: 5 },
   hard: { name: '7 by 7', n: 7, pairs: 7 },
   expert: { name: '8 by 8', n: 8, pairs: 8 },
+  master: { name: '9 by 9', n: 9, pairs: 10 },
 };
 export const touching = (n, a, b) => Math.abs((a % n) - (b % n)) + Math.abs(Math.floor(a / n) - Math.floor(b / n)) === 1;
 

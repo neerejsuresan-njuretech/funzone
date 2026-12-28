@@ -17,7 +17,7 @@ const HITS = {
 const ATTACK = (st) => HITS[st];
 export const fight = {
   id: 'fight', kind: 'live', min: 2, max: 2, start: 'best3',
-  levels: { best3: { name: 'Best of 3 rounds', wins: 2 }, best5: { name: 'Best of 5 rounds', wins: 3 } },
+  levels: { best3: { name: 'Best of 3 rounds', wins: 2 }, best5: { name: 'Best of 5 rounds', wins: 3 }, best7: { name: 'Best of 7 rounds', wins: 4 } },
   blank: { x: 0, b: 0, j: 0, p: 0, k: 0, s: 0 },
   init(seed, n, level) {
     const s = { n: 2, need: this.levels[level].wins, wins: [0, 0], round: 0, over: false, winners: [], out: [false, false], scores: [0, 0], fx: [], fxid: 0, f: [] };
@@ -126,7 +126,7 @@ export const fight = {
 export const TABLE = { w: 300, h: 500, puck: 15, mallet: 25, goal: 118 };
 export const hockey = {
   id: 'hockey', kind: 'live', min: 2, max: 2, start: 'five',
-  levels: { five: { name: 'First to 5', goals: 5 }, nine: { name: 'First to 9', goals: 9 } },
+  levels: { five: { name: 'First to 5', goals: 5 }, nine: { name: 'First to 9', goals: 9 }, fifteen: { name: 'First to 15', goals: 15 } },
   blank: null,
   init(seed, n, level) {
     return { n: 2, need: this.levels[level].goals, t: 0, hold: 70, over: false, winners: [], out: [false, false], scores: [0, 0], hits: 0, last: -1,
@@ -204,7 +204,7 @@ const WAY = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const SPAWN = [[8, 36, 0], [25, 7, 2], [25, 36, 0], [8, 7, 2]];
 export const trails = {
   id: 'trails', kind: 'live', min: 2, max: 4, start: 'three',
-  levels: { three: { name: 'First to 3 rounds', need: 3 }, five: { name: 'First to 5 rounds', need: 5 } },
+  levels: { three: { name: 'First to 3 rounds', need: 3 }, five: { name: 'First to 5 rounds', need: 5 }, eight: { name: 'First to 8 rounds', need: 8 } },
   blank: null,
   init(seed, n, level) {
     const s = { n, need: this.levels[level].need, scores: Array(n).fill(0), out: Array(n).fill(false), over: false, winners: [], round: 0 };
@@ -281,7 +281,7 @@ export const trails = {
 /* ---------- Boat Race ---------- */
 export const boats = {
   id: 'boats', kind: 'live', min: 2, max: 8, start: 'sprint',
-  levels: { sprint: { name: 'Sprint', len: 1500 }, long: { name: 'Long race', len: 3000 } },
+  levels: { sprint: { name: 'Sprint', len: 1500 }, long: { name: 'Long race', len: 3000 }, marathon: { name: 'Marathon', len: 5000 } },
   blank: { n: 0 },
   init(seed, n, level) {
     return { n, len: this.levels[level].len, t: 0, phase: 'ready', over: false, winners: [], out: Array(n).fill(false), scores: Array(n).fill(0), x: Array(n).fill(0), v: Array(n).fill(0), k: Array(n).fill(0), tired: Array(n).fill(0), done: [] };

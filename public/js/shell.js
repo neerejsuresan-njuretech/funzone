@@ -5,8 +5,8 @@ import { sfx, buzz, soundOn, toggleSound } from './lib/sfx.js';
 
 export const app = document.getElementById('app');
 const FILES = {
-  grids: [() => import('./ui/grids.js'), 'sudoku nonogram mines lights slide pipes'], paths: [() => import('./ui/paths.js'), 'arrows threads untangle sort wordsearch'], words: [() => import('./ui/words.js'), 'word merge'],
-  arcade: [() => import('./ui/arcade.js'), 'slice beads snake bricks stack blocks maths'], turns: [() => import('./ui/turns.js'), 'tictac four five dots memory reversi checkers ladders'], live: [() => import('./ui/live.js'), 'fight hockey trails boats'],
+  grids: [() => import('./ui/grids.js'), 'sudoku nonogram mines lights slide pipes'], paths: [() => import('./ui/paths.js'), 'arrows threads untangle sort wordsearch'], words: [() => import('./ui/words.js'), 'word merge'], extra: [() => import('./ui/extra.js'), 'maze oneline parking rings pegs suns'],
+  arcade: [() => import('./ui/arcade.js'), 'slice beads snake bricks stack blocks maths'], arcade2: [() => import('./ui/arcade2.js'), 'bubble crabs kite echo'], boards2: [() => import('./ui/boards2.js'), 'pallanguzhi sea sumo'], turns: [() => import('./ui/turns.js'), 'tictac four five dots memory reversi checkers ladders'], live: [() => import('./ui/live.js'), 'fight hockey trails boats'],
 };
 export async function screen(id) {
   const [load] = Object.values(FILES).find(([, ids]) => ids.split(' ').includes(id));

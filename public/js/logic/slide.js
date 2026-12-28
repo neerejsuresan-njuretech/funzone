@@ -4,6 +4,7 @@ const LEVELS = {
   easy: { name: '3 by 3', n: 3 },
   medium: { name: '4 by 4', n: 4 },
   hard: { name: '5 by 5', n: 5 },
+  expert: { name: '6 by 6', n: 6 },
 };
 
 // Tapping any tile in line with the gap slides the whole run towards it.

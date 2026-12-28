@@ -4,6 +4,7 @@ const LEVELS = {
   easy: { name: 'Easy', w: 8, h: 10, mines: 11 },
   medium: { name: 'Medium', w: 10, h: 14, mines: 24 },
   hard: { name: 'Hard', w: 11, h: 17, mines: 36 },
+  expert: { name: 'Expert', w: 12, h: 19, mines: 45 },
 };
 
 export function around(w, h, i) {

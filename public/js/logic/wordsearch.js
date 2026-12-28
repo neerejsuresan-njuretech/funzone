@@ -4,6 +4,7 @@ const LEVELS = {
   easy: { name: 'Small', w: 8, h: 8, words: 6, dirs: 2 },
   medium: { name: 'Medium', w: 9, h: 10, words: 8, dirs: 4 },
   hard: { name: 'Large', w: 10, h: 12, words: 11, dirs: 8 },
+  expert: { name: 'Huge', w: 11, h: 14, words: 14, dirs: 8 },
 };
 const THEMES = {
   Kerala: 'coconut backwater houseboat elephant monsoon pepper onam banana kathakali spice beach tea rubber fish temple jasmine',

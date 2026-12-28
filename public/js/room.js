@@ -5,7 +5,7 @@ import { Connection, online, openRoom, findRoom } from './lib/net.js';
 import { RULES, seats } from './logic/index.js';
 import { GAMES, GROUPS, LIST, SEAT } from './games.js';
 import { app, frame, screen, result, scoreboard, go, paint, cover, choose, sfx, buzz } from './shell.js';
-import { done, btn, outcome } from './play.js';
+import { done, btn, outcome, SCORED } from './play.js';
 
 export const SAY = ['Good move', 'Well played', 'Oops', 'Hurry up', 'So close', 'One more?', 'Good luck', 'Haha'];
 const OFFLINE = 'Online rooms work on the live site, funzone.njuregroup.in. Everything else plays here.';
@@ -159,10 +159,10 @@ export async function room(code) {
     let moves = -1;
     const update = () => {
       const st = m.state, mineNow = m.phase === 'play' && st.turn === mine;
-      f.top.replaceChildren(scoreboard(names, st, { id, me: mine, showScore: ['dots', 'memory', 'reversi', 'ladders'].includes(id), away: seated().filter((p) => !p.on).map((p) => p.seat) }));
+      f.top.replaceChildren(scoreboard(names, st, { id, me: mine, showScore: SCORED.includes(id), away: seated().filter((p) => !p.on).map((p) => p.seat) }));
       if (!ui) return;
       if (st.moves !== moves) { if (moves >= 0 && id !== 'ladders') sfx(mineNow ? 'good' : 'slide'); moves = st.moves; ui.draw(st, mineNow); f.time.textContent = mineNow ? 'Your turn' : ''; }
-      if (m.phase === 'over' && !shown) { shown = true; ui.draw(st, false); f.time.textContent = ''; setTimeout(() => { if (!dead) wrap(outcome(names, st.winners, mine), st.winners.length === 1 ? st.winners[0] === mine : undefined, seated().map((p) => [p, ['dots', 'memory', 'reversi'].includes(id) ? String(st.scores[p.seat]) : m.winners.includes(p.id) && m.winners.length === 1 ? 'Winner' : ''])); }, id === 'ladders' ? 1500 : 900); }
+      if (m.phase === 'over' && !shown) { shown = true; ui.draw(st, false); f.time.textContent = ''; setTimeout(() => { if (!dead) wrap(outcome(names, st.winners, mine), st.winners.length === 1 ? st.winners[0] === mine : undefined, seated().map((p) => [p, SCORED.slice(0, 5).includes(id) ? String(st.scores[p.seat]) : m.winners.includes(p.id) && m.winners.length === 1 ? 'Winner' : ''])); }, id === 'ladders' ? 1500 : 900); }
     };
     f.main.after(sayBar());
     return { update, note: f.note, redraw() { ui?.draw(m.state, m.phase === 'play' && m.state.turn === mine); }, end() { dead = true; stop?.(); } };

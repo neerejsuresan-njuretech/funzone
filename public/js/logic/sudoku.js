@@ -75,6 +75,7 @@ function solvedGrid(r) {
 }
 
 const LEVELS = {
+  gentle: { name: 'Gentle', givens: 50, singles: true },
   easy: { name: 'Easy', givens: 42, singles: true },
   medium: { name: 'Medium', givens: 34, singles: true },
   hard: { name: 'Hard', givens: 29, singles: false },

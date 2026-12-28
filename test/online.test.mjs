@@ -13,7 +13,8 @@ class P {
   async until(f, why, ms = 6000 * LAG) { const t = Date.now(); while (!(this.m && f(this.m))) { if (Date.now() - t > ms) throw new Error(`${this.name} waited too long: ${why} (phase ${this.m?.phase})`); await sleep(15); } return this.m; }
   get seat() { return this.m.players.find((p) => p.id === this.m.you).seat; }
 }
-const ANSWER = { sudoku: (p) => p.solution, mines: (p) => p.mine.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0), nonogram: (p) => p.solution, sort: (p) => solvePath(p.tubes), lights: (p) => p.key, word: (p) => [p.secret], threads: (p) => p.solution, untangle: (p) => p.home, wordsearch: (p) => p.places.map((x) => [x.a, x.b]), arrows: (p) => { const g = new Set(), o = []; while (o.length < p.arrows.length) { const k = p.arrows.findIndex((_, i) => !g.has(i) && blocker(p, g, i) < 0); g.add(k); o.push(k); } return o; } };
+import { parkHint, drive, freed, lift, ringHint } from '../public/js/logic/more.js';
+const ANSWER = { maze: (p) => p.solution, oneline: (p) => p.solution, pegs: (p) => p.solution, suns: (p) => p.solution, parking: (p) => { const o = []; let c = p.cars; while (!freed(c)) { const m = parkHint(c); o.push(m); c = drive(c, ...m); } return o; }, rings: (p) => { const o = []; let q = p.pegs, m; while ((m = ringHint(q, p.n))) { q = lift(q, ...m); o.push(m); } return o; }, sudoku: (p) => p.solution, mines: (p) => p.mine.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0), nonogram: (p) => p.solution, sort: (p) => solvePath(p.tubes), lights: (p) => p.key, word: (p) => [p.secret], threads: (p) => p.solution, untangle: (p) => p.home, wordsearch: (p) => p.places.map((x) => [x.a, x.b]), arrows: (p) => { const g = new Set(), o = []; while (o.length < p.arrows.length) { const k = p.arrows.findIndex((_, i) => !g.has(i) && blocker(p, g, i) < 0); g.add(k); o.push(k); } return o; } };
 
 assert.equal((await post({ game: 'nope' })).status, 400); assert.equal((await fetch(BASE + '/api/rooms/BBBB')).status, 404); assert.equal((await fetch(BASE + '/api/rooms/__proto__')).status, 404);
 assert.equal((await fetch(BASE + '/api/rooms', { method: 'POST', headers: { origin: 'https://evil.example' }, body: '{"game":"sudoku"}' })).status, 403);
@@ -46,6 +47,7 @@ for (const [id, g] of Object.entries(RULES)) {
       for (const p of team) p.ws.close(); await sleep(150); for (const p of team) await p.open(); await a.until((m) => m.phase === 'over' && m.players.filter((p) => p.on).length === team.length, 'round closed'); }
   } else if (g.kind === 'turns') {
     if (id === 'memory') assert(a.m.state.cards.every((x) => x === -1) && !a.m.seed && !a.m.state.seen, 'hidden cards were sent'); if (id === 'ladders') assert(!('seed' in a.m.state), 'the die can be predicted');
+    if (id === 'sea') assert(a.m.state.fleet[1 - a.seat] === null && a.m.state.fleet[a.seat] && b.m.state.fleet[a.seat] === null, 'the other fleet was sent');
     let moves = 0;
     while (a.m.phase === 'play') {
       const st = a.m.state, p = team.find((q) => q.seat === st.turn), other = team.find((q) => q.seat !== st.turn);
@@ -56,7 +58,7 @@ for (const [id, g] of Object.entries(RULES)) {
     note += `${moves} moves, winners ${a.m.winners.length}`;
   } else {
     const t0 = Date.now(), mem = team.map(() => ({})); let n = 0;
-    while (a.m.phase === 'play' && Date.now() - t0 < 9000) { team.forEach((p, i) => { const s = p.ticks.at(-1); if (!s) return; const inp = id === 'boats' ? { n: Math.floor(n * 0.4 * (i + 1) / team.length) } : id === 'trails' ? { d: (i + Math.floor(n / 12)) % 4 } : g.ai(s, p.seat, 2, mem[i]); p.send({ t: 'in', i: inp }); }); n++; await sleep(40); }
+    while (a.m.phase === 'play' && Date.now() - t0 < 9000) { team.forEach((p, i) => { const s = p.ticks.at(-1); if (!s) return; const inp = id === 'boats' ? { n: Math.floor(n * 0.4 * (i + 1) / team.length) } : id === 'sumo' ? { x: Math.sin(n / 9), y: Math.cos(n / 9) } : id === 'trails' ? { d: (i + Math.floor(n / 12)) % 4 } : g.ai(s, p.seat, 2, mem[i]); p.send({ t: 'in', i: inp }); }); n++; await sleep(40); }
     const rate = a.ticks.length / ((Date.now() - t0) / 1000); note = `${rate.toFixed(0)} updates a second`; assert(rate > 14, `${id}: only ${rate} updates a second`);
     if (a.m.phase === 'play') { team.slice(1).forEach((p) => p.send({ t: 'quit' })); await a.until((m) => m.phase === 'over', 'last one standing'); assert.deepEqual(a.m.winners, [a.m.you]); note += ', others gave up'; } else note += ', played to the end';
   }
