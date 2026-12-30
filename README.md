@@ -1,6 +1,6 @@
 # Funzone
 
-45 games for funzone.njuregroup.in. Every game can be played alone or online. Board games and live games can also be shared on one phone.
+52 games for funzone.njuregroup.in. Every game can be played alone or online. Board games and live games can also be shared on one phone.
 
 | Group | Games |
 | --- | --- |
@@ -59,6 +59,8 @@ If both Resend and Gmail are set, Resend sends and Gmail takes over when it fail
     npm test                 rules of every game
     npm run test:online      several players in real rooms (needs npm run dev running)
     npm run test:accounts    signing in, two devices and attacks (starts its own server)
+    npm run test:nightmare   Arrow Escape levels 91 to 110
+    npm run test:evolve      automatic players for the Evolution games
     npm run test:mail        sending through a pretend Gmail server
     npm run test:play        plays every game through the screen (needs npm run dev and Chromium)
 

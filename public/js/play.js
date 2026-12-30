@@ -25,13 +25,15 @@ export const nextStage = (id) => { const d = cleared(id); let n = 1; while (d[n]
 // Levels opened early by watching an ad, on top of the two anyone can skip to.
 export const opened = (id) => get('opened', {})[id] || 0;
 export const openMore = (id, then) => rewardButton('open-levels', () => btn('Watch an ad to open 3 more levels'), () => { const all = get('opened', {}); set('opened', { ...all, [id]: (all[id] || 0) + 3 }); then(); });
-export const beginStage = (id, n) => begin(id, stage(id, n));
+export const beginStage = (id, n) => { const s = stage(id, n); begin(id, s.level === 'nightmare' ? { ...s, seed: `${s.seed}-${newSeed()}` } : s); };
 const clearStage = (id, n, v) => { const all = get('stages', {}); all[id] = { ...all[id], [n]: Math.max(1, v) }; set('stages', all); };
 const onward = (id, n) => (n < stageCount(id) ? btn(`Level ${n + 1}`, () => beginStage(id, n + 1), true) : btn('All levels done', () => go(id), true));
 
 // Opens the game in progress. Returns a function that cleans up when you leave.
 export async function play(id) {
-  const g = RULES[id];
+  const g = RULES[id], was = get('run-' + id);
+  // A level left half done before it became a nightmare starts again as one.
+  if (was?.stage && g.nightmare && was.stage >= g.nightmare && was.level !== 'nightmare') return beginStage(id, was.stage);
   if (g.kind === 'solve') return get('run-' + id) ? solve(id) : go(id);
   if (g.kind === 'turns') return get('run-' + id) ? turns(id) : go(id);
   if (pending?.id !== id) return go(id);

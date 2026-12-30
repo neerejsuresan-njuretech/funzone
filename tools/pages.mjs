@@ -12,6 +12,13 @@ const put = (f, s) => writeFileSync(new URL(f, pub), s);
 
 // id: [address, title for search results, what it is]
 const TEXT = {
+  evodrop: ['evo-drop', 'Evo Drop: drop and merge evolution game', 'Evo Drop is a drop-and-merge game. Drop creatures into a tank, where two of a kind join and evolve, from a single cell all the way to an astronaut.'],
+  evoeat: ['eat-and-grow', 'Eat and Grow: evolution eating game', 'Eat and Grow starts you off as one cell. Eat what is smaller, dodge what is bigger, and evolve through twelve creatures as you grow.'],
+  evorun: ['gene-run', 'Gene Run: evolution gate runner', 'Gene Run is a running game with gates. Choose the gate with the most genes, avoid the rocks, and evolve while you run.'],
+  evonest: ['creature-nest', 'Creature Nest: merge creatures to evolve', 'Creature Nest is a fast merging game. Eggs keep hatching, and you match twins to evolve them before the nests fill up.'],
+  evochain: ['evo-chain', 'Evo Chain: connect and evolve puzzle', 'Evo Chain is a connecting puzzle. Draw a line through three or more matching creatures and they become one creature of the next kind.'],
+  evoswarm: ['germ-swarm', 'Germ Swarm: survive and mutate', 'Germ Swarm is a survival game. Germs come from every side, you spit by yourself, and each time you grow you pick a new mutation.'],
+  ages: ['age-battle', 'Age Battle: two-player evolution war', 'Age Battle is a two-player battle game. Send out creatures, evolve from the sea to space through five ages, and break the other nest. Play the computer or a friend.'],
   fight: ['kalari-fight', 'Kalari Fight: two-player fighting game', 'Kalari Fight is a quick one-on-one fighting game named after Kalaripayattu, the martial art of Kerala. Punch, kick, guard and jump to win the most rounds, against the computer or a friend.'],
   hockey: ['air-hockey', 'Air Hockey online for two players', 'Air Hockey for one or two players in the browser. Play the computer, share one phone, or play online from two phones.'],
   trails: ['trails', 'Trails: line-dodging game for 2 to 4 players', 'Trails is a light-trail game. Everyone draws a line that never stops growing, and the last player who has not hit a wall or a line wins the round.'],

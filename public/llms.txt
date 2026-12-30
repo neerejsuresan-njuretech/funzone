@@ -1,8 +1,20 @@
 # Funzone
 
-> 45 free browser games by Njure Entertainments, part of Njure Group (Kozhikode, Kerala, India). Play alone, share one phone, or play online with friends using a four-letter room code. Nothing to install, and an account is optional.
+> 52 free browser games by Njure Entertainments, part of Njure Group (Kozhikode, Kerala, India). Play alone, share one phone, or play online with friends using a four-letter room code. Nothing to install, and an account is optional.
 
 Website: https://funzone.njuregroup.in
+
+## Evolution
+
+Start as one cell and work your way up to an astronaut.
+
+- [Evo Drop](https://funzone.njuregroup.in/games/evo-drop): Evo Drop is a drop-and-merge game. Drop creatures into a tank, where two of a kind join and evolve, from a single cell all the way to an astronaut.
+- [Eat and Grow](https://funzone.njuregroup.in/games/eat-and-grow): Eat and Grow starts you off as one cell. Eat what is smaller, dodge what is bigger, and evolve through twelve creatures as you grow.
+- [Gene Run](https://funzone.njuregroup.in/games/gene-run): Gene Run is a running game with gates. Choose the gate with the most genes, avoid the rocks, and evolve while you run.
+- [Creature Nest](https://funzone.njuregroup.in/games/creature-nest): Creature Nest is a fast merging game. Eggs keep hatching, and you match twins to evolve them before the nests fill up.
+- [Evo Chain](https://funzone.njuregroup.in/games/evo-chain): Evo Chain is a connecting puzzle. Draw a line through three or more matching creatures and they become one creature of the next kind.
+- [Germ Swarm](https://funzone.njuregroup.in/games/germ-swarm): Germ Swarm is a survival game. Germs come from every side, you spit by yourself, and each time you grow you pick a new mutation.
+- [Age Battle](https://funzone.njuregroup.in/games/age-battle): Age Battle is a two-player battle game. Send out creatures, evolve from the sea to space through five ages, and break the other nest. Play the computer or a friend.
 
 ## Live action
 

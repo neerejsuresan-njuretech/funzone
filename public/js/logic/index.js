@@ -16,6 +16,7 @@ import * as turns from './turns.js';
 import * as live from './live.js';
 import * as more from './more.js';
 import { pallanguzhi, sea, sumo } from './more-games.js';
+import { ages } from './ages.js';
 
 // Arcade games run on the phone. Online, everyone plays the same start for `seconds` and the best score wins.
 // `cap` is the most points a second that a real player could reach; the server ignores anything above it.
@@ -27,8 +28,9 @@ export const RULES = Object.fromEntries([
   more.maze, more.oneline, more.parking, more.rings, more.pegs, more.suns,
   arcade('slice', 60, 60), arcade('beads', 60, 120), arcade('snake', 90, 30), arcade('bricks', 90, 80), arcade('stack', 60, 12), arcade('blocks', 120, 80, { classic: { name: 'Classic' } }, 'classic'), arcade('maths', 60, 6),
   arcade('bubble', 90, 60), arcade('crabs', 45, 12), arcade('kite', 60, 2), arcade('echo', 90, 4),
+  arcade('evodrop', 90, 60), arcade('evoeat', 90, 30), arcade('evorun', 90, 45), arcade('evonest', 90, 40), arcade('evochain', 90, 80), arcade('evoswarm', 90, 30),
   turns.tictac, turns.four, turns.five, turns.dots, turns.memory, turns.reversi, turns.checkers, turns.ladders, pallanguzhi, sea,
-  live.fight, live.hockey, live.trails, live.boats, sumo,
+  live.fight, live.hockey, live.trails, live.boats, sumo, ages,
 ].map((g) => [g.id, g]));
 
 export const RACE_MAX = 8;
