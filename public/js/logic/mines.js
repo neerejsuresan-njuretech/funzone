@@ -5,6 +5,7 @@ const LEVELS = {
   medium: { name: 'Medium', w: 10, h: 14, mines: 24 },
   hard: { name: 'Hard', w: 11, h: 17, mines: 36 },
   expert: { name: 'Expert', w: 12, h: 19, mines: 45 },
+  nightmare: { name: 'Nightmare', w: 13, h: 21, mines: 62 },
 };
 
 export function around(w, h, i) {
@@ -79,7 +80,7 @@ export default {
       r.shuffle([...Array(n).keys()].filter((i) => !clear.has(i))).slice(0, mines).forEach((i) => { mine[i] = 1; });
       for (let tries = 0; tries < 60; tries++) {
         const { stuck, open } = solve(w, h, mine, nb, start, mines);
-        if (!stuck.length || round > 12) {
+        if (!stuck.length || round > (level === 'nightmare' ? 60 : 12)) {
           return { w, h, mines, start, mine: [...mine], num: nb.map((l) => l.reduce((s, j) => s + mine[j], 0)) };
         }
         // Move one mine out of the spot that forced a guess, then try again.

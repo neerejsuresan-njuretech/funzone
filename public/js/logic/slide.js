@@ -5,6 +5,7 @@ const LEVELS = {
   medium: { name: '4 by 4', n: 4 },
   hard: { name: '5 by 5', n: 5 },
   expert: { name: '6 by 6', n: 6 },
+  nightmare: { name: '8 by 8', n: 8 },
 };
 
 // Tapping any tile in line with the gap slides the whole run towards it.
@@ -39,7 +40,7 @@ export default {
     return { n, cells };
   },
   check(p, proof) {
-    if (!Array.isArray(proof) || proof.length > 6000) return false;
+    if (!Array.isArray(proof) || proof.length > 20000) return false;
     let cells = p.cells;
     for (const tap of proof) { cells = slide(cells, p.n, tap); if (!cells) return false; }
     return solved(cells);

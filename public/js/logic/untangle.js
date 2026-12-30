@@ -6,6 +6,7 @@ const LEVELS = {
   hard: { name: '14 knots', n: 14 },
   expert: { name: '18 knots', n: 18 },
   master: { name: '24 knots', n: 24 },
+  nightmare: { name: '34 knots', n: 34 },
 };
 const side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 export function cross(a, b, c, d) {

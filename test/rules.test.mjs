@@ -88,6 +88,14 @@ for (const g of Object.values(RULES).filter((x) => x.kind === 'live')) for (cons
   }
   console.log(g.id.padEnd(11), 'skill', skill, 'vs easy', JSON.stringify(wins), `avg ${(len / 6).toFixed(0)} s, state ${JSON.stringify(g.view(g.init('x', g.max, g.start))).length} bytes`);
 }
+{ // Levels adjust: quick players climb sooner, slow ones later, and everyone ends in the nightmare.
+  for (const g of Object.values(RULES).filter((x) => x.kind === 'solve')) {
+    const times = (ms) => Object.fromEntries(Array.from({ length: 110 }, (_, i) => [i + 1, ms])), at = (n, t) => { const { level } = stage(g.id, n, t); return level === 'nightmare' ? 99 : g.path.indexOf(level); };
+    for (let n = 1; n <= 110; n++) { const [slow, plain, fast] = [at(n, times(3e6)), at(n), at(n, times(3000))]; assert(slow <= plain && plain <= fast && slow >= 0, g.id + ' level ' + n); if (n >= 91) assert.equal(slow, 99); }
+    assert(at(40, times(3000)) > at(40, times(3e6)), g.id + ' does not adjust'); assert.equal(at(5, { 1: 10 }), at(5));
+  }
+  console.log('levels adjust to the player');
+}
 { // Every numbered level can be opened, and the known answer finishes it.
   let n = 0; for (const g of Object.values(RULES)) for (let k = 1; k <= stageCount(g.id); k += process.env.ALL ? 1 : 7) { const s = stage(g.id, k); assert(g.levels[s.level], g.id); if (g.kind === 'solve') { const p = g.create(s.seed, s.level); if (answers[g.id]) assert(g.check(p, answers[g.id](p)), g.id + ' level ' + k); } n++; }
   console.log(n, 'numbered levels checked of', Object.keys(RULES).reduce((a, id) => a + stageCount(id), 0));

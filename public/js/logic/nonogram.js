@@ -5,6 +5,7 @@ const LEVELS = {
   medium: { name: '8 by 8', n: 8, fill: 0.56 },
   hard: { name: '10 by 10', n: 10, fill: 0.55 },
   expert: { name: '12 by 12', n: 12, fill: 0.56 },
+  nightmare: { name: '15 by 15', n: 15, fill: 0.53 },
 };
 
 export function clue(line) {

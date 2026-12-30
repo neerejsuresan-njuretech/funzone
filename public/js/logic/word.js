@@ -13,6 +13,7 @@ const LEVELS = {
   easy: { name: '4 letters', len: 4 },
   medium: { name: '5 letters', len: 5 },
   hard: { name: '6 letters', len: 6 },
+  nightmare: { name: '6 letters, 4 tries', len: 6, tries: 4 },
 };
 
 // 2 = right place, 1 = in the word but elsewhere, 0 = not in the word.
@@ -29,10 +30,10 @@ export function mark(guess, secret) {
 export default {
   id: 'word', kind: 'solve', levels: LEVELS, start: 'medium',
   create(seed, level) {
-    const { len } = LEVELS[level];
-    return { len, secret: rng('word' + seed + level).pick(ANSWERS[len]) };
+    const { len, tries = TRIES } = LEVELS[level];
+    return { len, tries, secret: rng('word' + seed + level).pick(ANSWERS[len]) };
   },
   check(p, proof) {
-    return Array.isArray(proof) && proof.length > 0 && proof.length <= TRIES && proof[proof.length - 1] === p.secret;
+    return Array.isArray(proof) && proof.length > 0 && proof.length <= p.tries && proof[proof.length - 1] === p.secret;
   },
 };

@@ -5,6 +5,7 @@ const LEVELS = {
   medium: { name: '7 by 7', n: 7 },
   hard: { name: '9 by 9', n: 9 },
   expert: { name: '11 by 11', n: 11 },
+  nightmare: { name: '15 by 15', n: 15 },
 };
 // Openings are bits: 1 up, 2 right, 4 down, 8 left.
 const STEP = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]];

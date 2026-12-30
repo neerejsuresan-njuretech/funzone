@@ -32,6 +32,8 @@ export const RULES = Object.fromEntries([
   turns.tictac, turns.four, turns.five, turns.dots, turns.memory, turns.reversi, turns.checkers, turns.ladders, pallanguzhi, sea,
   live.fight, live.hockey, live.trails, live.boats, sumo, ages,
 ].map((g) => [g.id, g]));
+// Every puzzle ends in a nightmare: levels 91 to 100, and ten more for players who had already finished the first hundred.
+for (const g of Object.values(RULES)) if (g.kind === 'solve') { g.path ||= Object.keys(g.levels).filter((k) => k !== 'nightmare'); g.nightmare = 91; g.extra = 10; }
 
 export const RACE_MAX = 8;
 export const seats = (g) => (g.kind === 'turns' || g.kind === 'live' ? [g.min, g.max] : [2, RACE_MAX]);

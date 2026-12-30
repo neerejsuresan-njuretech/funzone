@@ -1,6 +1,6 @@
 // Screens for Word Guess and 2048.
 import { h, button, calm } from '../lib/dom.js';
-import { TRIES, mark, ANSWERS } from '../logic/word.js';
+import { mark, ANSWERS } from '../logic/word.js';
 import { MergeGame } from '../logic/merge.js';
 
 /* ---------- Word Guess ---------- */
@@ -12,7 +12,7 @@ const known = async (word) => {
 };
 const ROWS = ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<'];
 export function word(root, ctx) {
-  const { len, secret } = ctx.puzzle, tries = ctx.saved?.tries || [];
+  const { len, secret, tries: TRIES } = ctx.puzzle, tries = ctx.saved?.tries || [];
   let cur = '', done = false, busy = false;
   const rows = Array.from({ length: TRIES }, () => h('div.wrow', null, Array.from({ length: len }, () => h('div.wtile'))));
   const board = h('div.wordboard', { style: { '--len': len } }, rows);

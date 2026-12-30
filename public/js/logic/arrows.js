@@ -53,12 +53,10 @@ function nightmare(seed) {
 
 export default {
   id: 'arrows', kind: 'solve', levels: LEVELS, start: 'easy', path: ['easy', 'medium', 'hard', 'expert', 'master'],
-  // Levels 91 to 110 are the nightmare. Every try gets a new board, so it cannot be learned by heart.
-  // 101 to 110 are for players who finished the first hundred before the nightmare arrived.
-  nightmare: 91, extra: 10,
   // Built backwards: each new arrow can fly out past the ones already placed, so the board always clears.
   create(seed, level) {
-    if (level === 'nightmare') { const p = nightmare(seed), at = Math.max(91, Math.min(100, +(/^L(\d+)/.exec(seed)?.[1] || 91))); return { ...p, strict: true, seconds: Math.round(p.arrows.length * (1.5 - (at - 91) * 0.06)) }; }
+    // A nightmare gives exactly one move for each arrow, so a wrong tap can never be made up.
+    if (level === 'nightmare') return { ...nightmare(seed), strict: true };
     const { w, h } = LEVELS[level], r = rng('arrows' + seed + level), n = w * h;
     let best = null;
     for (let attempt = 0; attempt < 6; attempt++) {

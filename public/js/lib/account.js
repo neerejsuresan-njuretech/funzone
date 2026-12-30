@@ -13,14 +13,14 @@ const call = async (path, body, extra) => {
   return out;
 };
 const changed = () => dispatchEvent(new Event('fz-account'));
-const local = () => clean({ best: get('best', {}), stages: get('stages', {}), daily: get('daily', {}) });
-const wipe = () => keys().filter((k) => /^(run-|setup-|best$|stages$|daily$|name$|times$|race$|owner$)/.test(k)).forEach((k) => set(k, null, true));
+const local = () => clean({ best: get('best', {}), stages: get('stages', {}), daily: get('daily', {}), badges: get('badges', {}) });
+const wipe = () => keys().filter((k) => /^(run-|setup-|best$|stages$|daily$|badges$|name$|times$|race$|owner$)/.test(k)).forEach((k) => set(k, null, true));
 
 // Every saved game carries the time it last changed, so the newest copy wins.
 onChange((key) => {
   const run = key.startsWith('run-') ? key.slice(4) : null;
   if (run || key === 'name') { set('times', { ...get('times', {}), [run || 'name']: Date.now() }, true); }
-  if (!run && !['name', 'best', 'stages', 'daily'].includes(key)) return;
+  if (!run && !['name', 'best', 'stages', 'daily', 'badges'].includes(key)) return;
   if (run) dirty.add(run);
   if (user) { clearTimeout(timer); timer = setTimeout(sync, 2500); }
 });
@@ -37,12 +37,12 @@ export async function sync(all) {
   busy = (async () => {
     try {
       const r = await call('sync', payload(all === true)); if (user?.id !== who) return;
-      const before = JSON.stringify([get('best'), get('stages'), get('daily'), get('name')]), now = join(clean(r), local()), times = { ...get('times', {}) }; let news = false;
-      for (const k of ['best', 'stages', 'daily']) set(k, now[k], true);
+      const before = JSON.stringify([get('best'), get('stages'), get('daily'), get('name'), get('badges')]), now = join(clean(r), local()), times = { ...get('times', {}) }; let news = false;
+      for (const k of ['best', 'stages', 'daily', 'badges']) set(k, now[k], true);
       if (r.name && r.name.t >= (times.name || 0)) { set('name', r.name.v, true); times.name = r.name.t; }
       for (const [id, q] of Object.entries(r.runs)) { if (location.hash.startsWith(`#${id}-play`) || q.t <= (times[id] || 0)) continue; set('run-' + id, q.v, true); times[id] = q.t; news = true; }
       set('times', times, true); status = 'All saved';
-      if (news || before !== JSON.stringify([get('best'), get('stages'), get('daily'), get('name')])) changed();
+      if (news || before !== JSON.stringify([get('best'), get('stages'), get('daily'), get('name'), get('badges')])) changed();
     } catch (e) {
       sent.forEach((id) => dirty.add(id)); status = 'Not saved yet. It will try again by itself.';
       if (e.status === 401) { user = null; toast('You are signed out. Sign in again to keep saving.'); changed(); } else timer = setTimeout(sync, 20000);

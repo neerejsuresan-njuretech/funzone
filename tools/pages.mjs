@@ -124,7 +124,9 @@ ${ld({ '@context': 'https://schema.org', '@graph': [
 <section class="panel"><h2>How to play</h2><ul class="how">${G.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${G.keys ? `<p class="small">${esc(G.keys)}</p>` : ''}</section>
 <section class="panel"><h2>Good to know</h2><dl class="facts">${facts(G).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section></div>
 </main>
-<section class="home"><section><h2>More ${esc(group.name.toLowerCase())}</h2><div class="shelf">${pick.map(card).join('')}</div></section></section>
+<section class="home"><section><h2>More ${esc(group.name.toLowerCase())}</h2><div class="shelf">${pick.map(card).join('')}</div></section>
+<aside class="ad" aria-label="Advertisement"><small>Advertisement</small><ins class="adsbygoogle" style="display:block;text-align:center" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-4218246922780517" data-ad-slot="4705834941"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></aside>
+</section>
 <footer><p>Funzone is made by <a href="https://njuregroup.in/verticals/#njure-entertainments">Njure Entertainments</a>, part of Njure Group in Kozhikode, Kerala.</p></footer>
 </body>
 </html>
@@ -143,7 +145,32 @@ between('<!--ld-->', '<!--/ld-->', ld({ '@context': 'https://schema.org', '@grap
 put('index.html', html);
 put('js/guides.js', `// Made by tools/pages.mjs: the address of each game's own page.\nexport const GUIDES = ${JSON.stringify(Object.fromEntries(LIST.map((G) => [G.id, url(G)])))};\n`);
 put('robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /r/\n\nSitemap: ${site}/sitemap.xml\n`);
-put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...LIST.map(url)].map((p) => `  <url><loc>${site}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...LIST.map(url), '/privacy'].map((p) => `  <url><loc>${site}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 put('llms.txt', `# Funzone\n\n> ${LIST.length} free browser games by Njure Entertainments, part of Njure Group (Kozhikode, Kerala, India). Play alone, share one phone, or play online with friends using a four-letter room code. Nothing to install, and an account is optional.\n\nWebsite: ${site}\n\n${GROUPS.map((g) => `## ${g.name}\n\n${g.note}\n\n${LIST.filter((x) => x.group === g.id).map((G) => `- [${G.name}](${site}${url(G)}): ${TEXT[G.id][2]}`).join('\n')}`).join('\n\n')}\n`);
+put('ads.txt', 'google.com, pub-4218246922780517, DIRECT, f08c47fec0942fa0\n');
+put('privacy.html', `<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<title>Privacy | Funzone</title>
+<meta name="description" content="What Funzone keeps, why, and how Google ads use cookies.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="${site}/privacy">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="bar"><a class="plain" href="/">All games</a></header>
+<main class="home privacy"><h1>Privacy</h1>
+<h2>Playing without an account</h2><p>Your name, scores, levels, badges and unfinished games stay on your own device. Clearing your browser data removes them.</p>
+<h2>With an account</h2><p>We keep your email address, name, scores, levels, badges and saved games so they follow you to other devices. We use your email only to send sign-in codes. You can delete your account and everything in it at any time: open your account on the home page and choose Delete my account.</p>
+<h2>Online rooms</h2><p>Other players in a room see the name you typed and how you are doing in the game. Rooms are erased after they have been empty for a while.</p>
+<h2>Ads and cookies</h2><p>Funzone shows ads from Google. Google and its partners use cookies to show ads based on your visits to this and other websites. You can turn off personalised ads in <a href="https://adssettings.google.com">Google's ad settings</a>, and read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>. Our own sign-in cookie only keeps you signed in.</p>
+<h2>Who we are</h2><p>Funzone is made by <a href="https://njuregroup.in/verticals/#njure-entertainments">Njure Entertainments</a>, part of Njure Group in Kozhikode, Kerala.</p>
+</main>
+</body>
+</html>
+`);
 console.log(LIST.length + ' game pages written');
 export { TEXT };

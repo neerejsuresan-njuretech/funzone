@@ -16,7 +16,7 @@ export function sudoku(root, ctx) {
   const board = h('div.board.sudoku', { role: 'grid', 'aria-label': 'Sudoku board' }, cells);
   const pad = h('div.pad', null, [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => h('button.digit', { type: 'button', onclick: () => put(d) }, h('b', null, String(d)), h('small'))));
   const notesBtn = button('Notes', () => { pencil = !pencil; draw(); }, { icon: 'pen', on: false });
-  const tools = h('div.tools', null, button('Undo', undo, { icon: 'undo' }), button('Erase', () => put(0), { icon: 'erase' }), notesBtn, !ctx.race && button('Hint', hint, { icon: 'bulb' }));
+  const tools = h('div.tools', null, button('Undo', undo, { icon: 'undo' }), button('Erase', () => put(0), { icon: 'erase' }), notesBtn, !ctx.race && !ctx.hard && button('Hint', hint, { icon: 'bulb' }));
   root.append(board, pad, tools);
 
   function keep() { ctx.save({ v, notes }); ctx.progress((v.filter((x, i) => !givens[i] && x === solution[i]).length / need) * 100); }
@@ -80,7 +80,7 @@ export function nonogram(root, ctx) {
   const board = h('div.board.nono', { style: { '--n': n, '--rc': Math.max(...rows.map((c) => c.length)), '--cc': Math.max(...cols.map((c) => c.length)) } }, h('div'), h('div.ccs', null, cc), h('div.rcs', null, rc), area);
   const fillB = button('Fill', () => { mode = 1; tool(); }, { icon: 'fill', on: true }), crossB = button('Cross', () => { mode = 2; tool(); }, { icon: 'cross', on: false });
   const tool = () => { fillB.setAttribute('aria-pressed', mode === 1); crossB.setAttribute('aria-pressed', mode === 2); };
-  root.append(board, h('div.tools', null, fillB, crossB, button('Undo', () => { const p = past.pop(); if (p && !done) { g = p; draw(); keep(); } }, { icon: 'undo' }), !ctx.race && button('Hint', hint, { icon: 'bulb' })));
+  root.append(board, h('div.tools', null, fillB, crossB, button('Undo', () => { const p = past.pop(); if (p && !done) { g = p; draw(); keep(); } }, { icon: 'undo' }), !ctx.race && !ctx.hard && button('Hint', hint, { icon: 'bulb' })));
 
   const at = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.nono-cells .cell'); return el ? +el.dataset.i : -1; };
   area.addEventListener('pointerdown', (e) => {

@@ -2,7 +2,8 @@
 import { h, button, clock, frames } from './lib/dom.js';
 import { get, set, record, best, today } from './lib/store.js';
 import { RULES, newSeed } from './logic/index.js';
-import { stage, stageCount } from './logic/stages.js';
+import { stage, stageCount, usual } from './logic/stages.js';
+import { reward, missed } from './lib/badges.js';
 import { GAMES } from './games.js';
 import { frame, screen, result, scoreboard, go, sfx, buzz } from './shell.js';
 
@@ -21,7 +22,7 @@ let pending = null;
 // Numbered levels: what this phone has finished, and the next one to play.
 export const cleared = (id) => get('stages', {})[id] || {};
 export const nextStage = (id) => { const d = cleared(id); let n = 1; while (d[n] != null) n++; return Math.min(n, stageCount(id)); };
-export const beginStage = (id, n) => { const s = stage(id, n); begin(id, s.level === 'nightmare' ? { ...s, seed: `${s.seed}-${newSeed()}` } : s); };
+export const beginStage = (id, n) => begin(id, stage(id, n, cleared(id)));
 const clearStage = (id, n, v) => { const all = get('stages', {}); all[id] = { ...all[id], [n]: Math.max(1, v) }; set('stages', all); };
 const onward = (id, n) => (n < stageCount(id) ? btn(`Level ${n + 1}`, () => beginStage(id, n + 1), true) : btn('All levels done', () => go(id), true));
 
@@ -47,7 +48,7 @@ async function solve(id) {
   const again = () => (run.stage ? beginStage(id, run.stage) : begin(id, { level: run.level }));
   const end = () => { over = true; set('run-' + id, null); };
   ui = mount(f.main, {
-    puzzle: g.create(run.seed, run.level), level: run.level, race: false, saved: run.data, sfx, buzz, note: f.note,
+    puzzle: g.create(run.seed, run.level), level: run.level, race: false, hard: run.level === 'nightmare', saved: run.data, sfx, buzz, note: f.note,
     save(d) { run.data = d ?? undefined; if (d === null) { over = true; set('run-' + id, null); } else keep(); },
     progress() {}, helped() { run.helps = (run.helps || 0) + 1; keep(); },
     win(proof, extra, more) {
@@ -55,11 +56,13 @@ async function solve(id) {
       const rec = run.helps ? null : record(id, run.level, ms, true);
       if (run.stage) clearStage(id, run.stage, ms);
       if (run.daily) { const d = get('daily', {}); set('daily', { day: run.daily, done: { ...(d.day === run.daily ? d.done : {}), [id]: ms } }); }
-      result({ good: true, title: run.stage ? `Level ${run.stage} done in ${clock(ms)}` : `Solved in ${clock(ms)}`, lines: [extra, rec ? (rec.isNew && !rec.first ? 'Your fastest yet.' : rec.first ? null : `Your best is ${clock(rec.best)}.`) : `${run.helps} ${run.helps === 1 ? 'hint' : 'hints'} used, so this time is not recorded.`],
+      const prize = run.stage || run.daily ? reward({ id, n: run.stage || 0, ms, usual: run.stage ? usual(id, run.stage) : 0, helps: run.helps }) : null;
+      result({ good: true, body: prize, title: run.stage ? `Level ${run.stage} done in ${clock(ms)}` : `Solved in ${clock(ms)}`, lines: [extra, rec ? (rec.isNew && !rec.first ? 'Your fastest yet.' : rec.first ? null : `Your best is ${clock(rec.best)}.`) : `${run.helps} ${run.helps === 1 ? 'hint' : 'hints'} used, so this time is not recorded.`],
         actions: [more ? btn('Keep going', () => { document.querySelector('.result')?.remove(); over = false; more(); }) : null, run.stage ? onward(id, run.stage) : btn(run.daily ? 'Back to Funzone' : 'New puzzle', run.daily ? () => go('') : again, true), btn('Change level', () => go(id))] });
     },
-    fail(why) { end(); result({ good: false, title: 'Not this time', lines: [why], actions: [btn(run.stage ? 'Try again' : 'Try a new one', again, true), btn('Change level', () => go(id))] }); },
+    fail(why) { end(); if (run.stage) missed(id, run.stage); result({ good: false, title: 'Not this time', lines: [why], actions: [btn(run.stage ? 'Try again' : 'Try a new one', again, true), btn('Change level', () => go(id))] }); },
   });
+  if (run.level === 'nightmare' && id !== 'arrows') f.note(id === 'merge' ? 'Very few people ever reach 8192. It can be done.' : 'Nightmare: no hints. It looks impossible, but it can be won.');
   return done(ui, () => { clearInterval(tick); if (!over) keep(); }, f);
 }
 
@@ -70,7 +73,7 @@ async function arcade(id, cfg) {
   const show = () => { const b = best(id, cfg.level); f.time.textContent = left ? `${Math.ceil(left / 1000)}s` : ''; f.top.replaceChildren(h('div.scoreline', null, h('b', null, String(score)), h('span', null, cfg.goal ? `of ${cfg.goal} points` : b ? `points, best ${b}` : 'points'))); };
   const finish = (why) => {
     if (over) return; over = true; clearInterval(tick);
-    if (cfg.goal) { const won = score >= cfg.goal; if (won) clearStage(id, cfg.stage, score); setTimeout(() => result({ good: won, title: won ? `Level ${cfg.stage} done` : `${score} of ${cfg.goal} points`, lines: [won ? `You scored ${score}.` : why, won ? null : 'Have another go at this level.'], actions: [won ? onward(id, cfg.stage) : btn('Try again', () => { ui?.destroy?.(); beginStage(id, cfg.stage); }, true), btn('Back to the game', () => go(id))] }), 250); return; }
+    if (cfg.goal) { const won = score >= cfg.goal; if (won) clearStage(id, cfg.stage, score); else missed(id, cfg.stage); const prize = won ? reward({ id, n: cfg.stage }) : null; setTimeout(() => result({ good: won, body: prize, title: won ? `Level ${cfg.stage} done` : `${score} of ${cfg.goal} points`, lines: [won ? `You scored ${score}.` : why, won ? null : 'Have another go at this level.'], actions: [won ? onward(id, cfg.stage) : btn('Try again', () => { ui?.destroy?.(); beginStage(id, cfg.stage); }, true), btn('Back to the game', () => go(id))] }), 250); return; }
     const rec = record(id, cfg.level, score, false);
     setTimeout(() => result({ good: rec.isNew && score > 0, title: `${score} points`, lines: [why, rec.isNew ? (rec.first ? null : 'A new best score.') : `Your best is ${rec.best}.`], actions: [btn('Play again', () => { ui?.destroy?.(); go(id + '-play'); }, true), btn('Change level', () => go(id))] }), 250);
   };

@@ -5,6 +5,7 @@ const LEVELS = {
   medium: { name: 'Medium', w: 9, h: 10, words: 8, dirs: 4 },
   hard: { name: 'Large', w: 10, h: 12, words: 11, dirs: 8 },
   expert: { name: 'Huge', w: 11, h: 14, words: 14, dirs: 8 },
+  nightmare: { name: 'Nightmare', w: 15, h: 19, words: 14, dirs: 8 },
 };
 const THEMES = {
   Kerala: 'coconut backwater houseboat elephant monsoon pepper onam banana kathakali spice beach tea rubber fish temple jasmine',
@@ -42,7 +43,8 @@ export default {
         }
       }
       if (placed.length < words) continue;
-      const fill = 'aabcdeeefghiiklmnnooprrssttuuvwy';
+      // In the nightmare the spare squares use the letters of the words, so everything looks like a start.
+      const fill = level === 'nightmare' ? placed.map((p) => p.word).join('') : 'aabcdeeefghiiklmnnooprrssttuuvwy';
       return { w, h, theme, grid: grid.map((c) => c || fill[r.int(fill.length)]), words: placed.map((p) => p.word).sort(), places: placed };
     }
   },

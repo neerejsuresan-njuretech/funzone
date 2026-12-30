@@ -6,6 +6,7 @@ const LEVELS = {
   hard: { name: 'Reach 1024', goal: 1024 },
   expert: { name: 'Reach 2048', goal: 2048 },
   master: { name: 'Reach 4096', goal: 4096 },
+  nightmare: { name: 'Reach 8192', goal: 8192 },
 };
 const N = 4;
 
@@ -67,7 +68,7 @@ export default {
   id: 'merge', kind: 'solve', path: ['easy', 'medium', 'hard', 'expert'], levels: LEVELS, start: 'medium',
   create(seed, level) { return { seed, goal: LEVELS[level].goal }; },
   check(p, proof) {
-    if (!proof || typeof proof.moves !== 'string' || !/^[UDLR]{1,20000}$/.test(proof.moves) || !(proof.attempt >= 0)) return false;
+    if (!proof || typeof proof.moves !== 'string' || !/^[UDLR]{1,40000}$/.test(proof.moves) || !(proof.attempt >= 0)) return false;
     const g = new MergeGame(p.seed, proof.attempt);
     for (const d of proof.moves) if (!g.move(d)) return false;
     return g.best() >= p.goal;

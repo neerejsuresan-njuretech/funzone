@@ -6,6 +6,7 @@ const LEVELS = {
   hard: { name: '5 by 5', n: 5, presses: 10 },
   expert: { name: '6 by 6', n: 6, presses: 15 },
   master: { name: '7 by 7', n: 7, presses: 20 },
+  nightmare: { name: '8 by 8', n: 8, presses: 32 },
 };
 
 export function press(lit, n, i) {

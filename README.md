@@ -38,6 +38,14 @@ The code lives on GitHub. Cloudflare runs the static site and the online rooms, 
 
 To deploy from a computer instead: `npx wrangler login`, then `npm run deploy`.
 
+## Levels, badges and ads
+
+Puzzles have 110 numbered levels. `public/js/logic/stages.js` compares a player's last six times with the usual time and moves them to bigger boards sooner or later. Levels 91 to 110 are always the `nightmare` size, and every one can be solved.
+
+`public/js/lib/badges.js` gives a badge or a surprise sticker after each level.
+
+`public/js/lib/ads.js` places the Google AdSense units on the home page and the game pages only. Google does not allow them on game screens or between levels. `src/worker.js` adds the security marks those ads need.
+
 ## Accounts
 
 Players can sign in with their email. We send a 6-digit code; there are no passwords. `src/auth.js` handles signing in and the email, `src/account.js` is a Durable Object for each player, and `public/js/logic/progress.js` joins progress from two devices.

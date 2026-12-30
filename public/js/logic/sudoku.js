@@ -80,11 +80,17 @@ const LEVELS = {
   medium: { name: 'Medium', givens: 34, singles: true },
   hard: { name: 'Hard', givens: 29, singles: false },
   expert: { name: 'Expert', givens: 24, singles: false },
+  nightmare: { name: 'Nightmare', givens: 17, singles: false },
 };
 
 export default {
   id: 'sudoku', kind: 'solve', levels: LEVELS, start: 'easy',
   create(seed, level) {
+    // Nightmare: of several boards with every spare digit removed, the emptiest one that simple steps cannot finish.
+    if (level === 'nightmare') { let best = null; for (let k = 0; k < 5; k++) { const p = this.dig(seed + '/' + k, level); if (!solvesBySingles(p.givens) && (!best || p.givens.filter(Boolean).length < best.givens.filter(Boolean).length)) best = p; } if (best) return best; }
+    return this.dig(seed, level);
+  },
+  dig(seed, level) {
     const r = rng('sudoku' + seed + level), L = LEVELS[level];
     const solution = solvedGrid(r), givens = solution.slice();
     let count = 81;

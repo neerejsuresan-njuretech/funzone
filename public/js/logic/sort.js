@@ -6,6 +6,7 @@ const LEVELS = {
   medium: { name: '6 colours', colours: 6 },
   hard: { name: '8 colours', colours: 8 },
   expert: { name: '10 colours', colours: 10 },
+  nightmare: { name: '12 colours', colours: 12 },
 };
 
 // How many units move from tube a to tube b, or 0 when the pour is not allowed.

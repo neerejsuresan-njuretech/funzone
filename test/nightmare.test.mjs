@@ -1,4 +1,4 @@
-// Arrow Escape levels 91 to 110: always solvable, almost nothing free, and one wrong tap or the clock ends them.
+// Arrow Escape levels 91 to 110: always solvable, almost nothing free, and there is exactly one move for each arrow.
 // Needs the site running for the second half: npm run dev, then: node test/nightmare.test.mjs
 import assert from 'node:assert';
 import A, { blocker } from '../public/js/logic/arrows.js';
@@ -12,9 +12,9 @@ const start = async () => { await page.goto(BASE + '/#arrows'); await page.reloa
 const tap = async (p, k) => { const r = await page.locator('svg.arrows').boundingBox(), c = p.arrows[k].cells[0], u = (r.width - 12) / p.w; await page.mouse.click(r.x + 6 + ((c % p.w) + 0.5) * u, r.y + 6 + (Math.floor(c / p.w) + 0.5) * u); };
 let g = await start(); await page.screenshot({ path: '/tmp/nm.png' }); assert.equal(await page.getByRole('button', { name: 'Hint' }).count(), 0); const seed1 = g.run.seed;
 await tap(g.p, g.p.arrows.findIndex((_, i) => blocker(g.p, new Set(), i) >= 0)); await page.locator('.result').waitFor(); await page.waitForTimeout(300); await page.screenshot({ path: '/tmp/nm2.png' }); assert.match(await page.locator('.result').innerText(), /Not this time/);
-await page.getByRole('button', { name: 'Try again' }).click(); await page.locator('.result').waitFor({ state: 'detached' }); assert.notEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('fz-run-arrows')).seed), seed1, 'the same board came back');
+await page.getByRole('button', { name: 'Try again' }).click(); await page.locator('.result').waitFor({ state: 'detached' }); assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('fz-run-arrows')).seed), seed1);
 g = await start(); for (const k of solve(g.p)) await tap(g.p, k); await page.locator('.result').waitFor(); assert.match(await page.locator('.result').innerText(), /Level 91 done/);
-g = await start(); assert.equal(g.run.stage, 92); await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('fz-run-arrows')); r.data = { order: [], bumps: 0, left: 3 }; localStorage.setItem('fz-run-arrows', JSON.stringify(r)); }); await page.goto('about:blank'); await page.goto(BASE + '/#arrows-play'); await page.locator('.result', { hasText: 'Time ran out' }).waitFor({ timeout: 8000 });
+assert.ok((await page.evaluate(() => JSON.parse(localStorage.getItem('fz-badges')))).boss, 'no badge for beating a nightmare'); await page.waitForTimeout(500); await page.screenshot({ path: '/tmp/nm3.png' });
 // Existing players: an old half-done level 95, and someone who had cleared all hundred.
 const put = async (stages, run) => { await page.goto('about:blank'); await page.goto(BASE); await page.evaluate(([a, b]) => { localStorage.setItem('fz-stages', JSON.stringify({ arrows: Object.fromEntries(Array.from({ length: a }, (_, i) => [i + 1, 5000])) })); if (b) localStorage.setItem('fz-run-arrows', JSON.stringify(b)); else localStorage.removeItem('fz-run-arrows'); }, [stages, run]); };
 await put(94, { level: 'master', seed: 'L95', stage: 95, ms: 9000, data: { order: [], bumps: 0 } }); await page.goto(BASE + '/#arrows-play'); await page.locator('.title', { hasText: 'Level 95, Nightmare' }).waitFor({ timeout: 5000 });
