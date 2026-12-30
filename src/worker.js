@@ -11,6 +11,19 @@ const CODE = /^[BCDFGHJKMNPQRSTVWXZ]{4}$/;
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 const sameSite = (request, url) => { const o = request.headers.get('Origin'); return !o || URL.parse(o)?.host === url.host; };
 
+// The pages, with a security rule that lets Google's ad scripts in. Each page view gets its own nonce.
+// Every other file is served straight from public/ with the stricter rule in public/_headers.
+const GOOGLE = 'https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.googletagservices.com https://*.adtrafficquality.google https://*.google.com https://*.google.co.in https://*.gstatic.com';
+async function page(request, env, url) {
+  const ask = new Request(request); ask.headers.delete('if-none-match'); ask.headers.delete('if-modified-since'); // the nonce makes every copy different
+  const r = await env.ASSETS.fetch(ask); if (!r.ok || !/html/.test(r.headers.get('content-type') || '')) return r;
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const out = new HTMLRewriter().on('script', { element: (e) => { e.setAttribute('nonce', nonce); } }).transform(r);
+  out.headers.delete('etag'); out.headers.set('cache-control', 'no-cache');
+  out.headers.set('content-security-policy', `default-src 'self'; script-src 'self' 'nonce-${nonce}' 'unsafe-eval' ${GOOGLE}; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https:; connect-src 'self' wss://${url.host} https:; frame-src https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`);
+  return out;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), [, top, a, b, c] = url.pathname.split('/');
@@ -20,6 +33,7 @@ export default {
       const code = (a || '').toUpperCase();
       return Response.redirect(`${url.origin}/${CODE.test(code) ? '#room-' + code : ''}`, 302);
     }
+    if (!top || top === 'games') return page(request, env, url);
     if (top !== 'api') return env.ASSETS.fetch(request);
     if (a === 'health') return json({ ok: true, app: 'funzone' });
     if (a === 'auth' || a === 'sync') return sameSite(request, url) && (request.method === 'GET' || request.headers.get('Sec-Fetch-Site') !== 'cross-site') ? auth(request, env, url, a === 'sync' ? 'sync' : b) : json({ error: 'Not allowed' }, 403);

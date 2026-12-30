@@ -117,8 +117,10 @@ ${ld({ '@context': 'https://schema.org', '@graph': [
 <section class="panel"><h2>How to play</h2><ul class="how">${G.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${G.keys ? `<p class="small">${esc(G.keys)}</p>` : ''}</section>
 <section class="panel"><h2>Good to know</h2><dl class="facts">${facts(G).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section></div>
 </main>
-<section class="home"><section><h2>More ${esc(group.name.toLowerCase())}</h2><div class="shelf">${pick.map(card).join('')}</div></section></section>
-<footer><p>Funzone is made by <a href="https://njuregroup.in/verticals/#njure-entertainments">Njure Entertainments</a>, part of Njure Group in Kozhikode, Kerala.</p></footer>
+<aside class="adspace" aria-label="Advertisement"></aside>
+<section class="home"><section><h2>More ${esc(group.name.toLowerCase())}</h2><div class="shelf">${pick.map(card).join('')}</div></section><aside class="adspace" aria-label="Advertisement"></aside></section>
+<footer><p>Funzone is made by <a href="https://njuregroup.in/verticals/#njure-entertainments">Njure Entertainments</a>, part of Njure Group in Kozhikode, Kerala.</p><p>Google and its partners may use cookies to show ads here: <a href="https://policies.google.com/technologies/partner-sites">how Google uses this data</a>, <a href="https://adssettings.google.com">ad choices</a>. No ad covers a game.</p></footer>
+<script type="module" src="/js/ads-page.js"></script>
 </body>
 </html>
 `);

@@ -19,6 +19,10 @@
 
 Arcade scores are counted on the player's phone. The server only rejects scores that are impossibly high.
 
+## Ads
+
+`public/js/lib/ads.js` fills the ad spaces on the home page and each game's page. Puzzle and board games also get still ads in empty parts of the screen, 150 px or more from the game (`besideGame`). Real-time games, arcade games and online rooms have none. `rewards` turns on "Watch an ad to open 3 more levels", once Google has approved the account for H5 Games Ads. Put the number of an AdSense display ad unit in `slot`; until then the spaces show Njure Group's own sites. Keep Auto ads off in AdSense, because they can cover the page.
+
 ## Pages for search engines
 
 The games are drawn by scripts, which search engines and AI tools read poorly. So each game also has a plain page, such as `/games/sudoku`, with its rules, sizes and a Play button. `tools/pages.mjs` writes those pages, the list inside `public/index.html`, `robots.txt`, `sitemap.xml` and `llms.txt` from `public/js/games.js`. After adding or changing a game, add its line in that file and run `npm run pages`, then `npm run covers` for its share picture. Do not edit those files by hand.
