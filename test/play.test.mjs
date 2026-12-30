@@ -10,7 +10,7 @@ import { parkHint, drive, freed, lift, ringHint } from '../public/js/logic/more.
 const BASE = process.env.BASE || 'http://127.0.0.1:8787', only = process.argv.slice(2);
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 const page = await (await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage();
-const errors = []; page.on('pageerror', (e) => errors.push(e.message + (e.stack || '').split('\n')[1])); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+const errors = []; page.on('pageerror', (e) => errors.push(e.message + (e.stack || '').split('\n')[1])); page.on('console', (m) => m.type() === 'error' && !/googlesyndication/.test(m.location().url) && errors.push(m.text()));
 const m = page.mouse, wait = (ms) => page.waitForTimeout(ms);
 const run = (id) => page.evaluate((k) => JSON.parse(localStorage.getItem('fz-run-' + k)), id);
 const box = async (sel) => (await page.locator(sel).first().boundingBox());
