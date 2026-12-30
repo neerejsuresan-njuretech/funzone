@@ -5,6 +5,7 @@ import { RULES, newSeed } from './logic/index.js';
 import { stage, stageCount, usual } from './logic/stages.js';
 import { reward, missed } from './lib/badges.js';
 import { GAMES } from './games.js';
+import { besideGame, rewardButton } from './lib/ads.js';
 import { frame, screen, result, scoreboard, go, sfx, buzz } from './shell.js';
 
 export const SCORED = ['dots', 'memory', 'reversi', 'pallanguzhi', 'sea', 'ladders'];
@@ -22,6 +23,9 @@ let pending = null;
 // Numbered levels: what this phone has finished, and the next one to play.
 export const cleared = (id) => get('stages', {})[id] || {};
 export const nextStage = (id) => { const d = cleared(id); let n = 1; while (d[n] != null) n++; return Math.min(n, stageCount(id)); };
+// Levels opened early by watching an ad, on top of the two anyone can skip to.
+export const opened = (id) => get('opened', {})[id] || 0;
+export const openMore = (id, then) => rewardButton('open-levels', () => btn('Watch an ad to open 3 more levels'), () => { const all = get('opened', {}); set('opened', { ...all, [id]: (all[id] || 0) + 3 }); then(); });
 export const beginStage = (id, n) => begin(id, stage(id, n, cleared(id)));
 const clearStage = (id, n, v) => { const all = get('stages', {}); all[id] = { ...all[id], [n]: Math.max(1, v) }; set('stages', all); };
 const onward = (id, n) => (n < stageCount(id) ? btn(`Level ${n + 1}`, () => beginStage(id, n + 1), true) : btn('All levels done', () => go(id), true));
@@ -60,10 +64,11 @@ async function solve(id) {
       result({ good: true, body: prize, title: run.stage ? `Level ${run.stage} done in ${clock(ms)}` : `Solved in ${clock(ms)}`, lines: [extra, rec ? (rec.isNew && !rec.first ? 'Your fastest yet.' : rec.first ? null : `Your best is ${clock(rec.best)}.`) : `${run.helps} ${run.helps === 1 ? 'hint' : 'hints'} used, so this time is not recorded.`],
         actions: [more ? btn('Keep going', () => { document.querySelector('.result')?.remove(); over = false; more(); }) : null, run.stage ? onward(id, run.stage) : btn(run.daily ? 'Back to Funzone' : 'New puzzle', run.daily ? () => go('') : again, true), btn('Change level', () => go(id))] });
     },
-    fail(why) { end(); if (run.stage) missed(id, run.stage); result({ good: false, title: 'Not this time', lines: [why], actions: [btn(run.stage ? 'Try again' : 'Try a new one', again, true), btn('Change level', () => go(id))] }); },
+    fail(why) { end(); if (run.stage) missed(id, run.stage); result({ good: false, title: 'Not this time', lines: [why], actions: [btn(run.stage ? 'Try again' : 'Try a new one', again, true), btn('Change level', () => go(id)), run.stage && openMore(id, () => go(id))] }); },
   });
+  const away = besideGame(f.main.parentNode, f.main);
   if (run.level === 'nightmare' && id !== 'arrows') f.note(id === 'merge' ? 'Very few people ever reach 8192. It can be done.' : 'Nightmare: no hints. It looks impossible, but it can be won.');
-  return done(ui, () => { clearInterval(tick); if (!over) keep(); }, f);
+  return done(ui, () => { away(); clearInterval(tick); if (!over) keep(); }, f);
 }
 
 /* ---------- Quick play ---------- */
@@ -104,7 +109,8 @@ async function turns(id) {
     if (cpu && st.turn !== 0) timer = setTimeout(() => { const mv = g.ai(st, st.turn, run.skill); st = g.move(st, st.turn, mv); if (id !== 'ladders') sfx('slide'); after(); }, id === 'memory' && st.up.length === 2 ? 1500 : slow);
   }
   after();
-  return done(ui, () => { gone = true; clearTimeout(timer); }, f);
+  const away = besideGame(f.main.parentNode, f.main);
+  return done(ui, () => { away(); gone = true; clearTimeout(timer); }, f);
 }
 
 /* ---------- Live games ---------- */

@@ -19,6 +19,10 @@
 
 Arcade scores are counted on the player's phone. The server only rejects scores that are impossibly high.
 
+## Ads
+
+`public/js/lib/ads.js` fills the ad spaces on the home page and each game's page. Puzzle and board games also get still ads in empty parts of the screen, 150 px or more from the game (`besideGame`). Real-time games, arcade games and online rooms have none. `rewards` turns on "Watch an ad to open 3 more levels", once Google has approved the account for H5 Games Ads. The AdSense units are in `UNITS`; when Google has no ad, the space shows Njure Group's own sites. `slot` is for a fixed-size display unit beside games. `src/worker.js` adds the security marks that Google ads need. Keep Auto ads off in AdSense, because they can cover the page.
+
 ## Pages for search engines
 
 The games are drawn by scripts, which search engines and AI tools read poorly. So each game also has a plain page, such as `/games/sudoku`, with its rules, sizes and a Play button. `tools/pages.mjs` writes those pages, the list inside `public/index.html`, `robots.txt`, `sitemap.xml` and `llms.txt` from `public/js/games.js`. After adding or changing a game, add its line in that file and run `npm run pages`, then `npm run covers` for its share picture. Do not edit those files by hand.
@@ -38,13 +42,11 @@ The code lives on GitHub. Cloudflare runs the static site and the online rooms, 
 
 To deploy from a computer instead: `npx wrangler login`, then `npm run deploy`.
 
-## Levels, badges and ads
+## Levels and badges
 
 Puzzles have 110 numbered levels. `public/js/logic/stages.js` compares a player's last six times with the usual time and moves them to bigger boards sooner or later. Levels 91 to 110 are always the `nightmare` size, and every one can be solved.
 
 `public/js/lib/badges.js` gives a badge or a surprise sticker after each level.
-
-`public/js/lib/ads.js` places the Google AdSense units on the home page and the game pages only. Google does not allow them on game screens or between levels. `src/worker.js` adds the security marks those ads need.
 
 ## Accounts
 

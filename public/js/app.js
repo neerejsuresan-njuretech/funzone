@@ -7,10 +7,10 @@ import { slide } from './logic/slide.js';
 import { GAMES, GROUPS, LIST } from './games.js';
 import { GUIDES } from './guides.js';
 import { app, go, paint, cover, choose, soundButton, sfx, burst, help } from './shell.js';
-import { begin, play, SKILLS, beginStage, nextStage, cleared } from './play.js';
+import { begin, play, SKILLS, beginStage, nextStage, cleared, opened, openMore } from './play.js';
 import { wake, account, signIn, signInReady, accountBox } from './lib/account.js';
 import { badgeShelf } from './lib/badges.js';
-import { ad } from './lib/ads.js';
+import { adSpace } from './lib/ads.js';
 import { stageCount } from './logic/stages.js';
 import { room, host, join, askName, seatText } from './room.js';
 
@@ -52,17 +52,18 @@ function home() {
       runs.length ? h('section', null, h('h2', null, 'Carry on'), h('div.runs', null, runs.map(([G, r]) => h('a.run', { href: `#${G.id}-play`, style: { '--field': G.field }, class: G.dark ? 'night' : '' }, h('b', null, G.name), h('small', null, r.stage ? `Level ${r.stage}` : r.ms ? clock(r.ms) : r.mode === 'phone' ? 'On one phone' : r.mode ? 'With the computer' : ''))))) : null,
       badgeShelf(),
       h('section', null, h('h2', null, "Today's three"), h('p.sub', null, 'Everyone gets the same puzzles. New ones at midnight.'), h('div.dailies', null, dailies())),
+      adSpace(),
       h('nav.jump', { 'aria-label': 'Kinds of game' }, GROUPS.map((g) => h('button', { type: 'button', onclick: () => document.getElementById('g-' + g.id).scrollIntoView({ behavior: 'smooth' }) }, g.name))),
-      GROUPS.map((g) => h('section', { id: 'g-' + g.id }, h('h2', null, g.name), h('p.sub', null, g.note), h('div.shelf', null, LIST.filter((x) => x.group === g.id).map(card)), { evolve: ad('article'), puzzle: ad('feed') }[g.id]))),
-    h('footer', null, h('details', null, h('summary', null, 'How to play each game'), h('p.guides', null, LIST.map((G) => h('a', { href: GUIDES[G.id] }, G.name)))), h('p', null, 'Funzone is made by ', h('a', { href: 'https://njuregroup.in/verticals/#njure-entertainments' }, 'Njure Entertainments'), '.'), h('p', null, 'Without an account, your progress stays on this device. If you sign in, we keep your email, name, scores, levels and saved games so they follow you, and you can delete them at any time. Online rooms share only your name. Ads come from Google, which uses cookies. ', h('a', { href: '/privacy' }, 'Privacy'))));
+      GROUPS.map((g, i) => [i && i % 2 === 0 ? adSpace() : null, h('section', { id: 'g-' + g.id }, h('h2', null, g.name), h('p.sub', null, g.note), h('div.shelf', null, LIST.filter((x) => x.group === g.id).map(card)))]), adSpace()),
+    h('footer', null, h('details', null, h('summary', null, 'How to play each game'), h('p.guides', null, LIST.map((G) => h('a', { href: GUIDES[G.id] }, G.name)))), h('p', null, 'Funzone is made by ', h('a', { href: 'https://njuregroup.in/verticals/#njure-entertainments' }, 'Njure Entertainments'), '.'), h('p', null, 'Without an account, your progress stays on this device. If you sign in, we keep your email, name, scores, levels and saved games so they follow you, and you can delete them at any time. Online rooms share only your name. Google and its partners may use cookies to show ads here: ', h('a', { href: '/privacy' }, 'privacy and ad choices'), '. No ad covers a game.')));
 }
 
 // The ladder of numbered levels. You can skip ahead by two, so one hard puzzle never blocks you.
 function ladder(id) {
   const total = stageCount(id), did = cleared(id), next = nextStage(id), n = Object.keys(did).length;
   if (!total) return null;
-  const pick = () => { const d = dialog(`${GAMES[id].name} levels`, h('div.stages', null, Array.from({ length: total }, (_, i) => i + 1).map((k) => h('button' + (did[k] != null ? '.did' : k === next ? '.next' : ''), { type: 'button', disabled: did[k] == null && k > next + 2, 'aria-label': `Level ${k}${did[k] != null ? ', done' : ''}`, onclick: () => { d.close(); beginStage(id, k); } }, String(k)))), h('form', { method: 'dialog' }, h('button.main', null, 'Close'))); d.querySelector('.next')?.scrollIntoView({ block: 'center' }); };
-  return h('div.panel', null, h('h2', null, 'Levels'), h('p', null, n ? `${n} of ${total} done` : RULES[id].kind === 'solve' ? `${total} puzzles that adjust to your speed. From 91 on they are nightmares, but every one can be won.` : `${total} levels, each with a score to reach.`), h('div.bars', null, h('i', { style: { width: `${(n / total) * 100}%` } })), h('div.climb', null, button(`Play level ${next}`, () => beginStage(id, next), { cls: 'main big', icon: 'play' }), button('All levels', pick, { cls: 'plain' })));
+  const pick = () => { const d = dialog(`${GAMES[id].name} levels`, h('div.stages', null, Array.from({ length: total }, (_, i) => i + 1).map((k) => h('button' + (did[k] != null ? '.did' : k === next ? '.next' : ''), { type: 'button', disabled: did[k] == null && k > next + 2 + opened(id), 'aria-label': `Level ${k}${did[k] != null ? ', done' : ''}`, onclick: () => { d.close(); beginStage(id, k); } }, String(k)))), h('form', { method: 'dialog' }, h('button.main', null, 'Close'))); d.querySelector('.next')?.scrollIntoView({ block: 'center' }); };
+  return h('div.panel', null, h('h2', null, 'Levels'), h('p', null, n ? `${n} of ${total} done` : RULES[id].kind === 'solve' ? `${total} puzzles that adjust to your speed. From 91 on they are nightmares, but every one can be won.` : `${total} levels, each with a score to reach.`), h('div.bars', null, h('i', { style: { width: `${(n / total) * 100}%` } })), h('div.climb', null, button(`Play level ${next}`, () => beginStage(id, next), { cls: 'main big', icon: 'play' }), button('All levels', pick, { cls: 'plain' })), openMore(id, () => { toast('3 more levels are open.'); pick(); }));
 }
 
 /* ---------- One game's page ---------- */
@@ -93,7 +94,7 @@ function game(id) {
           ] : [main('Play', start({}), 'play'), bestEl]),
         h('div.panel', null, h('h2', null, 'Play online'), h('p', null, g.kind === 'solve' ? `Everyone gets the same puzzle. First to finish wins. ${seatText(g)}.` : g.kind === 'arcade' ? `Same start for everyone, ${g.seconds} seconds, best score wins. ${seatText(g)}.` : `Send a friend the room code. ${seatText(g)}.`), button('Open a room', () => host(id, cfg.level), { cls: 'plain big', icon: 'share' })))));
   const like = LIST.filter((x) => x.group === G.group && x !== G), from = LIST.indexOf(G);
-  document.querySelector('main.game').after(h('section.home.after', null, h('h2', null, 'More like this'), h('div.shelf', null, Array.from({ length: Math.min(4, like.length) }, (_, i) => card(like[(from + i) % like.length]))), ad('article')));
+  document.querySelector('main.game').after(h('section.home.after', null, h('h2', null, 'More like this'), h('div.shelf', null, Array.from({ length: Math.min(4, like.length) }, (_, i) => card(like[(from + i) % like.length]))), adSpace()));
   showBest(); scrollTo(0, 0);
 }
 
