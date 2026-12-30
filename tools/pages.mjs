@@ -113,6 +113,8 @@ ${ld({ '@context': 'https://schema.org', '@graph': [
     { '@type': ['VideoGame', 'WebApplication'], '@id': at + '#game', name: G.name, url: at, description: about, image: `${site}/img/games/${slug}.png`, genre: group.name, gamePlatform: 'Web browser', operatingSystem: 'Any', applicationCategory: 'GameApplication', browserRequirements: 'JavaScript', playMode: ['SinglePlayer', 'MultiPlayer'], inLanguage: 'en', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: maker, isPartOf: { '@id': site + '/#website' } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Funzone', item: site + '/' }, { '@type': 'ListItem', position: 2, name: G.name, item: at }] },
   ] })}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4218246922780517"
+     crossorigin="anonymous"></script>
 </head>
 <body${G.dark ? ' class="night"' : ''} style="--field:${G.field}">
 <header class="bar"><a class="plain" href="/">All games</a></header>
