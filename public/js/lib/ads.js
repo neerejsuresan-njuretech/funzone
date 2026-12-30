@@ -1,8 +1,8 @@
 // Ad spaces. They sit in the page between sections, never over a game, and keep a fixed height so nothing moves.
-// UNITS are the AdSense units, one for each kind of space. If Google has no ad, Njure Group's own sites show.
+// UNITS are the AdSense units, one for each kind of space. On phones the grid would be several screens tall, so its space takes the page unit. If Google has no ad, Njure Group's own sites show.
 // `slot` is the display unit for the still ads beside a game.
 export const CLIENT = 'ca-pub-4218246922780517', slot = '2123903630';
-const UNITS = { page: { adSlot: '9256288193', fullWidthResponsive: 'false' }, article: { adLayout: 'in-article', adFormat: 'fluid', adSlot: '4705834941' }, feed: { adFormat: 'fluid', adLayoutKey: '-7r+f0-1i-42+d5', adSlot: '2379676629' }, grid: { adFormat: 'autorelaxed', matchedContentUiType: 'image_sidebyside,image_stacked', matchedContentRowsNum: '3,1', matchedContentColumnsNum: '1,4', adSlot: '6658667133' } };
+const UNITS = { page: { adSlot: '9256288193', fullWidthResponsive: 'false' }, article: { adLayout: 'in-article', adFormat: 'fluid', adSlot: '4705834941' }, feed: { adFormat: 'fluid', adLayoutKey: '-7r+f0-1i-42+d5', adSlot: '2379676629' }, grid: { adFormat: 'autorelaxed', adSlot: '6658667133' } };
 const real = () => location.hostname === 'funzone.njuregroup.in' && window.top === window.self; // never ask Google for ads while testing
 const HOUSE = [
   ['Ludo with friends', 'Open a table, send the link and roll.', 'https://ludo.njuregroup.in/', 'Play Ludo'],
@@ -24,7 +24,7 @@ function google(box, kind = { adSlot: slot, fullWidthResponsive: 'false' }) {
   setTimeout(() => { if (!ins.dataset.adStatus && !ins.firstElementChild) back(); }, 8000); // the ad script was blocked or did not answer
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { back(); }
 }
-const near = 'IntersectionObserver' in window ? new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { near.unobserve(x.target); setTimeout(google, 500, x.target, UNITS[x.target.dataset.kind] || UNITS.page); } }), { rootMargin: '200px' }) : null;
+const near = 'IntersectionObserver' in window ? new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { near.unobserve(x.target); setTimeout(google, 500, x.target, UNITS[x.target.dataset.kind === 'grid' && innerWidth < 760 ? 'page' : x.target.dataset.kind] || UNITS.page); } }), { rootMargin: '200px' }) : null;
 export function fill(box) {
   if (near && real()) { box.classList.add('live'); near.observe(box); } else house(box);
   return box;
