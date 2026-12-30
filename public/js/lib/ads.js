@@ -2,7 +2,7 @@
 // UNITS are the AdSense units, one for each kind of space. If Google has no ad, Njure Group's own sites show.
 // `slot` is the display unit for the still ads beside a game.
 export const CLIENT = 'ca-pub-4218246922780517', slot = '2123903630';
-const UNITS = { page: { adSlot: '9256288193', fullWidthResponsive: 'false' }, article: { adLayout: 'in-article', adFormat: 'fluid', adSlot: '4705834941' }, feed: { adFormat: 'fluid', adLayoutKey: '-7r+f0-1i-42+d5', adSlot: '2379676629' }, grid: { adFormat: 'autorelaxed', adSlot: '6658667133' } };
+const UNITS = { page: { adSlot: '9256288193', fullWidthResponsive: 'false' }, article: { adLayout: 'in-article', adFormat: 'fluid', adSlot: '4705834941' }, feed: { adFormat: 'fluid', adLayoutKey: '-7r+f0-1i-42+d5', adSlot: '2379676629' }, grid: { adFormat: 'autorelaxed', matchedContentUiType: 'image_sidebyside,image_stacked', matchedContentRowsNum: '3,1', matchedContentColumnsNum: '1,4', adSlot: '6658667133' } };
 const real = () => location.hostname === 'funzone.njuregroup.in' && window.top === window.self; // never ask Google for ads while testing
 const HOUSE = [
   ['Ludo with friends', 'Open a table, send the link and roll.', 'https://ludo.njuregroup.in/', 'Play Ludo'],
