@@ -54,7 +54,7 @@ function home() {
       h('section', null, h('h2', null, "Today's three"), h('p.sub', null, 'Everyone gets the same puzzles. New ones at midnight.'), h('div.dailies', null, dailies())),
       adSpace(),
       h('nav.jump', { 'aria-label': 'Kinds of game' }, GROUPS.map((g) => h('button', { type: 'button', onclick: () => document.getElementById('g-' + g.id).scrollIntoView({ behavior: 'smooth' }) }, g.name))),
-      GROUPS.map((g, i) => [i && i % 2 === 0 ? adSpace() : null, h('section', { id: 'g-' + g.id }, h('h2', null, g.name), h('p.sub', null, g.note), h('div.shelf', null, LIST.filter((x) => x.group === g.id).map(card)))]), adSpace()),
+      GROUPS.map((g, i) => [i && i % 2 === 0 ? adSpace(i === 2 ? 'feed' : 'article') : null, h('section', { id: 'g-' + g.id }, h('h2', null, g.name), h('p.sub', null, g.note), h('div.shelf', null, LIST.filter((x) => x.group === g.id).map(card)))]), adSpace('grid')),
     h('footer', null, h('details', null, h('summary', null, 'How to play each game'), h('p.guides', null, LIST.map((G) => h('a', { href: GUIDES[G.id] }, G.name)))), h('p', null, 'Funzone is made by ', h('a', { href: 'https://njuregroup.in/verticals/#njure-entertainments' }, 'Njure Entertainments'), '.'), h('p', null, 'Without an account, your progress stays on this device. If you sign in, we keep your email, name, scores, levels and saved games so they follow you, and you can delete them at any time. Online rooms share only your name. Google and its partners may use cookies to show ads here: ', h('a', { href: '/privacy' }, 'privacy and ad choices'), '. No ad covers a game.')));
 }
 
@@ -92,9 +92,10 @@ function game(id) {
             many ? twoUp('Players', Array.from({ length: Math.min(g.max, 6) - 1 }, (_, i) => [i + 2, String(i + 2)]), 'n') : null,
             main('Play the computer', start({ mode: 'cpu' }), 'play'), button(g.kind === 'live' ? 'Two players, this phone' : 'Share this phone', start({ mode: 'phone', ...(g.kind === 'live' ? { n: 2 } : {}) }), { cls: 'plain big', icon: 'users' }),
           ] : [main('Play', start({}), 'play'), bestEl]),
-        h('div.panel', null, h('h2', null, 'Play online'), h('p', null, g.kind === 'solve' ? `Everyone gets the same puzzle. First to finish wins. ${seatText(g)}.` : g.kind === 'arcade' ? `Same start for everyone, ${g.seconds} seconds, best score wins. ${seatText(g)}.` : `Send a friend the room code. ${seatText(g)}.`), button('Open a room', () => host(id, cfg.level), { cls: 'plain big', icon: 'share' })))));
+        h('div.panel', null, h('h2', null, 'Play online'), h('p', null, g.kind === 'solve' ? `Everyone gets the same puzzle. First to finish wins. ${seatText(g)}.` : g.kind === 'arcade' ? `Same start for everyone, ${g.seconds} seconds, best score wins. ${seatText(g)}.` : `Send a friend the room code. ${seatText(g)}.`), button('Open a room', () => host(id, cfg.level), { cls: 'plain big', icon: 'share' })))),
+    adSpace());
   const like = LIST.filter((x) => x.group === G.group && x !== G), from = LIST.indexOf(G);
-  document.querySelector('main.game').after(h('section.home.after', null, h('h2', null, 'More like this'), h('div.shelf', null, Array.from({ length: Math.min(4, like.length) }, (_, i) => card(like[(from + i) % like.length]))), adSpace()));
+  document.querySelector('main.game + .adspace').after(h('section.home.after', null, h('h2', null, 'More like this'), h('div.shelf', null, Array.from({ length: Math.min(4, like.length) }, (_, i) => card(like[(from + i) % like.length]))), adSpace('grid')));
   showBest(); scrollTo(0, 0);
 }
 

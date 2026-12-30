@@ -1,10 +1,9 @@
 // Ad spaces. They sit in the page between sections, never over a game, and keep a fixed height so nothing moves.
-// UNITS are the AdSense units for those spaces. They take turns down the page. If Google has no ad, Njure Group's own sites show.
-// `slot` is for the still ads beside a game: the number of a display ad unit with a fixed size. While it is empty, our own sites show there.
-export const CLIENT = 'ca-pub-4218246922780517', slot = '';
-const UNITS = [{ adLayout: 'in-article', adFormat: 'fluid', adSlot: '4705834941' }, { adFormat: 'fluid', adLayoutKey: '-7r+f0-1i-42+d5', adSlot: '2379676629' }];
+// UNITS are the AdSense units, one for each kind of space. If Google has no ad, Njure Group's own sites show.
+// `slot` is the display unit for the still ads beside a game.
+export const CLIENT = 'ca-pub-4218246922780517', slot = '2123903630';
+const UNITS = { page: { adSlot: '9256288193', fullWidthResponsive: 'false' }, article: { adLayout: 'in-article', adFormat: 'fluid', adSlot: '4705834941' }, feed: { adFormat: 'fluid', adLayoutKey: '-7r+f0-1i-42+d5', adSlot: '2379676629' }, grid: { adFormat: 'autorelaxed', adSlot: '6658667133' } };
 const real = () => location.hostname === 'funzone.njuregroup.in' && window.top === window.self; // never ask Google for ads while testing
-let unit = 0;
 const HOUSE = [
   ['Ludo with friends', 'Open a table, send the link and roll.', 'https://ludo.njuregroup.in/', 'Play Ludo'],
   ['Kadalas', 'Free PDF and photo tools. Your files stay on your device.', 'https://kadalas.njuregroup.in/', 'Open Kadalas'],
@@ -18,19 +17,19 @@ function house(box) {
 }
 function google(box, kind = { adSlot: slot, fullWidthResponsive: 'false' }) {
   if (!box.isConnected) return;
-  const ins = el('ins', { className: 'adsbygoogle' }); ins.style.textAlign = 'center'; Object.assign(ins.dataset, { adClient: CLIENT, ...kind });
+  const ins = el('ins', { className: 'adsbygoogle' }); ins.style.textAlign = 'center'; if (kind === UNITS.page) ins.style.height = innerWidth < 760 ? '280px' : '250px'; Object.assign(ins.dataset, { adClient: CLIENT, ...kind });
   box.replaceChildren(el('small', { textContent: 'Advertisement' }), ins);
   const back = () => { watch.disconnect(); if (box.contains(ins)) house(box); };
   const watch = new MutationObserver(() => { if (ins.dataset.adStatus === 'unfilled') back(); }); watch.observe(ins, { attributes: true });
   setTimeout(() => { if (!ins.dataset.adStatus && !ins.firstElementChild) back(); }, 8000); // the ad script was blocked or did not answer
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { back(); }
 }
-const near = 'IntersectionObserver' in window ? new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { near.unobserve(x.target); setTimeout(google, 500, x.target, UNITS[unit++ % UNITS.length]); } }), { rootMargin: '200px' }) : null;
+const near = 'IntersectionObserver' in window ? new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { near.unobserve(x.target); setTimeout(google, 500, x.target, UNITS[x.target.dataset.kind] || UNITS.page); } }), { rootMargin: '200px' }) : null;
 export function fill(box) {
   if (near && real()) { box.classList.add('live'); near.observe(box); } else house(box);
   return box;
 }
-export const adSpace = () => fill(el('aside', { className: 'adspace', ariaLabel: 'Advertisement' }));
+export const adSpace = (kind = 'page') => { const b = el('aside', { className: 'adspace', ariaLabel: 'Advertisement' }); b.dataset.kind = kind; return fill(b); };
 
 /* ---------- While a puzzle or board game is open ----------
    Still ads in empty parts of the screen: beside the game on a wide screen, or under it on a tall one. Always 150 px or more from
