@@ -27,7 +27,9 @@ const onward = (id, n) => (n < stageCount(id) ? btn(`Level ${n + 1}`, () => begi
 
 // Opens the game in progress. Returns a function that cleans up when you leave.
 export async function play(id) {
-  const g = RULES[id];
+  const g = RULES[id], was = get('run-' + id);
+  // A level left half done before it became a nightmare starts again as one.
+  if (was?.stage && g.nightmare && was.stage >= g.nightmare && was.level !== 'nightmare') return beginStage(id, was.stage);
   if (g.kind === 'solve') return get('run-' + id) ? solve(id) : go(id);
   if (g.kind === 'turns') return get('run-' + id) ? turns(id) : go(id);
   if (pending?.id !== id) return go(id);
