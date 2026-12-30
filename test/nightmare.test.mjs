@@ -1,0 +1,18 @@
+// Arrow Escape levels 91 to 100: always solvable, almost nothing free, and one wrong tap or the clock ends them.
+// Needs the site running for the second half: npm run dev, then: node test/nightmare.test.mjs
+import assert from 'node:assert';
+import A, { blocker } from '../public/js/logic/arrows.js';
+import { stage } from '../public/js/logic/stages.js';
+const solve = (p, note) => { const gone = new Set(), out = []; while (out.length < p.arrows.length) { const f = p.arrows.map((_, i) => i).filter((i) => !gone.has(i) && blocker(p, gone, i) < 0); assert(f.length, 'stuck'); note?.push(f.length); gone.add(f[0]); out.push(f[0]); } return out; };
+let low = 1e9, sum = 0, cnt = 0; for (let n = 91; n <= 100; n++) for (let k = 0; k < 30; k++) { const s = stage('arrows', n), p = A.create(`${s.seed}-try${k}`, s.level), free = []; assert(A.check(p, solve(p, free))); low = Math.min(low, p.arrows.length); sum += free.reduce((a, b) => a + b); cnt += free.length; assert(free[0] <= 2, 'too many free at the start'); }
+assert.notEqual(stage('arrows', 90).level, 'nightmare'); console.log(`300 boards solvable, at least ${low} arrows, ${(sum / cnt).toFixed(2)} free on average`);
+const { chromium } = await import('playwright-core'), BASE = process.env.BASE || 'http://127.0.0.1:8787', b = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }), page = await (await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage(), errs = []; page.on('pageerror', (e) => errs.push(e.message));
+await page.goto(BASE); await page.evaluate(() => localStorage.setItem('fz-stages', JSON.stringify({ arrows: Object.fromEntries(Array.from({ length: 90 }, (_, i) => [i + 1, 5000])) })));
+const start = async () => { await page.goto(BASE + '/#arrows'); await page.reload(); await page.getByRole('button', { name: /^Play level 9\d$/ }).click(); await page.locator('svg.arrows').waitFor(); const run = await page.evaluate(() => JSON.parse(localStorage.getItem('fz-run-arrows'))); return { run, p: A.create(run.seed, run.level) }; };
+const tap = async (p, k) => { const r = await page.locator('svg.arrows').boundingBox(), c = p.arrows[k].cells[0], u = (r.width - 12) / p.w; await page.mouse.click(r.x + 6 + ((c % p.w) + 0.5) * u, r.y + 6 + (Math.floor(c / p.w) + 0.5) * u); };
+let g = await start(); await page.screenshot({ path: '/tmp/nm.png' }); assert.equal(await page.getByRole('button', { name: 'Hint' }).count(), 0); const seed1 = g.run.seed;
+await tap(g.p, g.p.arrows.findIndex((_, i) => blocker(g.p, new Set(), i) >= 0)); await page.locator('.result').waitFor(); await page.waitForTimeout(300); await page.screenshot({ path: '/tmp/nm2.png' }); assert.match(await page.locator('.result').innerText(), /Not this time/);
+await page.getByRole('button', { name: 'Try again' }).click(); await page.locator('.result').waitFor({ state: 'detached' }); assert.notEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('fz-run-arrows')).seed), seed1, 'the same board came back');
+g = await start(); for (const k of solve(g.p)) await tap(g.p, k); await page.locator('.result').waitFor(); assert.match(await page.locator('.result').innerText(), /Level 91 done/);
+g = await start(); assert.equal(g.run.stage, 92); await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('fz-run-arrows')); r.data = { order: [], bumps: 0, left: 3 }; localStorage.setItem('fz-run-arrows', JSON.stringify(r)); }); await page.goto('about:blank'); await page.goto(BASE + '/#arrows-play'); await page.locator('.result', { hasText: 'Time ran out' }).waitFor({ timeout: 8000 });
+assert.deepEqual(errs, []); await b.close(); console.log('nightmare screens ok');

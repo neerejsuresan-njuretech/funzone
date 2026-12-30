@@ -1,5 +1,5 @@
 // Screens for Arrow Escape, Threads, Untangle, Bead Sort and Word Search.
-import { h, s, icon, button, calm } from '../lib/dom.js';
+import { h, s, icon, button, calm, clock } from '../lib/dom.js';
 import { DIRS, blocker, flight } from '../logic/arrows.js';
 import { touching } from '../logic/threads.js';
 import { crossings } from '../logic/untangle.js';
@@ -14,6 +14,8 @@ export function arrows(root, ctx) {
   const p = ctx.puzzle, U = 20, W = p.w * U, H = p.h * U;
   const order = ctx.saved?.order || [], gone = new Set(order);
   let bumps = ctx.saved?.bumps || 0, lock = 0, done = false;
+  // Nightmare: one wrong tap or the clock ends it. In a race the usual short wait applies instead.
+  const strict = p.strict && !ctx.race, kept = { order, bumps, left: ctx.saved?.left ?? p.seconds }; let tick;
   const xy = (c) => [(c % p.w) * U + U / 2, Math.floor(c / p.w) * U + U / 2];
   const dots = s('g', { class: 'dots' }, Array.from({ length: p.w * p.h }, (_, i) => { const [x, y] = xy(i); return s('circle', { cx: x, cy: y, r: 1.3 }); }));
   const owner = new Map();
@@ -22,11 +24,11 @@ export function arrows(root, ctx) {
     const pts = a.cells.map(xy), [dx, dy] = DIRS[a.dir], [hx, hy] = pts[pts.length - 1];
     const body = s('path', { d: 'M' + pts.map((q) => q.join(' ')).join('L'), class: 'shaft' });
     const head = s('path', { d: 'M0 -6.500L7.500 0L0 6.500z', class: 'head', transform: `translate(${hx - dx * 0.5} ${hy - dy * 0.5}) rotate(${[270, 0, 90, 180][a.dir]})` });
-    return { g: s('g', { class: 'arrow', style: `--c:${INKS[k % 5 === 3 ? 9 : k % 5]}` }, body, head), body, head, pts, dx, dy };
+    return { g: s('g', { class: 'arrow', style: `--c:${p.strict ? INKS[0] : INKS[k % 5 === 3 ? 9 : k % 5]}` }, body, head), body, head, pts, dx, dy };
   });
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'board arrows', style: `--ar:${p.w / p.h}` }, dots, items.map((x, k) => (gone.has(k) ? null : x.g)));
   const count = h('span.count');
-  root.append(svg, h('div.tools', null, !ctx.race && button('Hint', () => { const k = p.arrows.findIndex((_, i) => !gone.has(i) && blocker(p, gone, i) < 0); if (k >= 0) { ctx.helped(); items[k].g.classList.add('hint'); setTimeout(() => items[k].g.classList.remove('hint'), 1200); } }, { icon: 'bulb' }), count));
+  root.append(svg, h('div.tools', null, !ctx.race && !p.strict && button('Hint', () => { const k = p.arrows.findIndex((_, i) => !gone.has(i) && blocker(p, gone, i) < 0); if (k >= 0) { ctx.helped(); items[k].g.classList.add('hint'); setTimeout(() => items[k].g.classList.remove('hint'), 1200); } }, { icon: 'bulb' }), count));
   const where = point(svg, p.w, p.h);
   svg.addEventListener('pointerdown', (e) => {
     const [x, y] = where(e);
@@ -44,11 +46,12 @@ export function arrows(root, ctx) {
       if (!calm()) it.g.animate([{ transform: 'none' }, { transform: `translate(${it.dx * by}px, ${it.dy * by}px)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
       items[hit].g.classList.add('blocked'); setTimeout(() => items[hit].g.classList.remove('blocked'), 420);
       if (ctx.race) lock = performance.now() + 1200;
+      if (strict) lose(`That arrow was blocked, with ${p.arrows.length - order.length} left. One wrong tap ends a nightmare.`);
       return;
     }
-    gone.add(k); order.push(k); ctx.sfx('slide'); show(); ctx.save({ order, bumps });
+    gone.add(k); order.push(k); ctx.sfx('slide'); show(); ctx.save(strict ? kept : { order, bumps });
     fly(it);
-    if (order.length === p.arrows.length) { done = true; setTimeout(() => ctx.win(order, bumps ? `${bumps} ${bumps === 1 ? 'bump' : 'bumps'}` : 'No bumps'), calm() ? 0 : 380); }
+    if (order.length === p.arrows.length) { done = true; clearInterval(tick); setTimeout(() => ctx.win(order, bumps ? `${bumps} ${bumps === 1 ? 'bump' : 'bumps'}` : 'No bumps'), calm() ? 0 : 380); }
   }
   // The arrow follows its own bends out of the board.
   function fly(it) {
@@ -61,9 +64,11 @@ export function arrows(root, ctx) {
     it.body.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -out }], t);
     it.head.animate([{ translate: '0 0' }, { translate: `${it.dx * out}px ${it.dy * out}px` }], t).onfinish = () => it.g.remove();
   }
-  function show() { count.textContent = `${p.arrows.length - order.length} left${bumps ? `, ${bumps} bumps` : ''}`; ctx.progress((order.length / p.arrows.length) * 100); }
+  function lose(why) { done = true; clearInterval(tick); setTimeout(() => ctx.fail(why), 650); }
+  function show() { count.textContent = strict ? `${p.arrows.length - order.length} left, ${clock(kept.left * 1000)} to go` : `${p.arrows.length - order.length} left${bumps ? `, ${bumps} bumps` : ''}`; ctx.progress((order.length / p.arrows.length) * 100); }
   show();
-  return {};
+  if (strict) { ctx.note('Nightmare: one wrong tap ends it.'); tick = setInterval(() => { if (done || document.hidden) return; kept.left--; show(); if (kept.left <= 10) ctx.sfx('tap'); if (kept.left <= 0) lose(`Time ran out with ${p.arrows.length - order.length} arrows left.`); }, 1000); }
+  return { destroy() { clearInterval(tick); } };
 }
 
 /* ---------- Threads ---------- */

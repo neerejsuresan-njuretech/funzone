@@ -74,7 +74,7 @@ for (const [id, g] of Object.entries(RULES)) {
       if (id === 'blocks') { await drag([[r.x + r.width * (0.17 + 0.33 * (k % 3)), r.y + r.height - 45], [r.x + r.width * (0.2 + 0.2 * (k % 4)), r.y + r.height * (0.32 + 0.12 * (k % 5))]]); continue; }
       const x = r.x + r.width * ((k * 0.37) % 0.8 + 0.1), y = r.y + r.height * ((k * 0.23) % 0.8 + 0.1); await drag([[x, y], [r.x + r.width * 0.5, r.y + r.height * 0.5], [r.x + r.width - 20, r.y + r.height * ((k * 0.31) % 0.8 + 0.1)]]); await wait(90);
     }
-    const s = await page.locator('.scoreline b').innerText(); report(id, `score ${s}`); if (!(+s > 0) && !['snake', 'stack', 'echo', 'kite'].includes(id)) errors.push(id + ' never scored');
+    const s = await page.locator('.scoreline b').innerText(); report(id, `score ${s}`); if (!(+s > 0) && !['snake', 'stack', 'echo', 'kite', 'evoeat', 'evorun', 'evonest', 'evochain', 'evoswarm'].includes(id)) errors.push(id + ' never scored');
   } else if (g.kind === 'turns') {
     await open(id, g.start, 'Play the computer'); let moves = 0;
     for (; moves < 4000; moves++) {
@@ -89,7 +89,7 @@ for (const [id, g] of Object.entries(RULES)) {
     }
     const t = await page.locator('.result').innerText({ timeout: 4000 }).catch(() => 'NO RESULT'); report(id, t.replace(/\n+/g, ' | ')); if (/NO RESULT/.test(t)) errors.push(id + ' did not finish');
   } else {
-    await open(id, g.start, 'Play the computer'); const keys = { fight: ['f', 'g', 'd', 'f', 'h', 'd', 'g'], trails: ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowUp'], boats: ['ArrowLeft', 'ArrowRight'], hockey: [], sumo: ['ArrowUp', 'ArrowDown', 'ArrowUp'] }[id]; const r = await box('main.play canvas'); const t0 = Date.now(); let k = 0;
+    await open(id, g.start, 'Play the computer'); const keys = { fight: ['f', 'g', 'd', 'f', 'h', 'd', 'g'], trails: ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowUp'], boats: ['ArrowLeft', 'ArrowRight'], hockey: [], sumo: ['ArrowUp', 'ArrowDown', 'ArrowUp'], ages: ['1', '2', '4', '3', '1', '5'] }[id]; const r = await box('main.play canvas'); const t0 = Date.now(); let k = 0;
     while (Date.now() - t0 < 100000 && !(await page.locator('.result').count())) { if (id === 'hockey') { const x = r.x + r.width * (0.5 + 0.35 * Math.sin(k)); if (!k) { await m.move(x, r.y + r.height * 0.8); await m.down(); } await m.move(x, r.y + r.height * (0.6 + 0.2 * Math.cos(k * 1.7)), { steps: 3 }); await wait(30); } else { const q = keys[k % keys.length]; await page.keyboard.down(q); await wait(id === 'boats' ? 95 : id === 'trails' ? 260 : 110); await page.keyboard.up(q); } k++; }
     const t = await page.locator('.result').innerText({ timeout: 500 }).catch(() => 'still going after 100 s'); report(id, t.replace(/\n+/g, ' | ')); if (id === 'hockey') await m.up();
   }

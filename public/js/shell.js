@@ -6,6 +6,7 @@ import { sfx, buzz, soundOn, toggleSound } from './lib/sfx.js';
 export const app = document.getElementById('app');
 const FILES = {
   grids: [() => import('./ui/grids.js'), 'sudoku nonogram mines lights slide pipes'], paths: [() => import('./ui/paths.js'), 'arrows threads untangle sort wordsearch'], words: [() => import('./ui/words.js'), 'word merge'], extra: [() => import('./ui/extra.js'), 'maze oneline parking rings pegs suns'],
+  evolve: [() => import('./ui/evolve.js'), 'evodrop evoeat evorun evonest evochain evoswarm'], ages: [() => import('./ui/ages.js'), 'ages'],
   arcade: [() => import('./ui/arcade.js'), 'slice beads snake bricks stack blocks maths'], arcade2: [() => import('./ui/arcade2.js'), 'bubble crabs kite echo'], boards2: [() => import('./ui/boards2.js'), 'pallanguzhi sea sumo'], turns: [() => import('./ui/turns.js'), 'tictac four five dots memory reversi checkers ladders'], live: [() => import('./ui/live.js'), 'fight hockey trails boats'],
 };
 export async function screen(id) {

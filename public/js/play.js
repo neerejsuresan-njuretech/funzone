@@ -21,7 +21,7 @@ let pending = null;
 // Numbered levels: what this phone has finished, and the next one to play.
 export const cleared = (id) => get('stages', {})[id] || {};
 export const nextStage = (id) => { const d = cleared(id); let n = 1; while (d[n] != null) n++; return Math.min(n, stageCount(id)); };
-export const beginStage = (id, n) => begin(id, stage(id, n));
+export const beginStage = (id, n) => { const s = stage(id, n); begin(id, s.level === 'nightmare' ? { ...s, seed: `${s.seed}-${newSeed()}` } : s); };
 const clearStage = (id, n, v) => { const all = get('stages', {}); all[id] = { ...all[id], [n]: Math.max(1, v) }; set('stages', all); };
 const onward = (id, n) => (n < stageCount(id) ? btn(`Level ${n + 1}`, () => beginStage(id, n + 1), true) : btn('All levels done', () => go(id), true));
 

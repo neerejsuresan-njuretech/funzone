@@ -1,7 +1,7 @@
 {
   "name": "funzone",
   "version": "1.0.0",
-  "description": "45 games for funzone.njuregroup.in",
+  "description": "52 games for funzone.njuregroup.in",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
@@ -11,7 +11,9 @@
     "test:online": "node test/online.test.mjs",
     "test:play": "node test/play.test.mjs",
     "test:accounts": "node test/accounts.test.mjs",
-    "test:mail": "node test/mail.test.mjs"
+    "test:mail": "node test/mail.test.mjs",
+    "test:evolve": "node test/evolve.test.mjs",
+    "test:nightmare": "node test/nightmare.test.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1",
